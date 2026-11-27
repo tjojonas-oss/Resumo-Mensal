@@ -1,0 +1,64 @@
+RESUMO MENSAL — VERSÃO PARA IPHONE (e qualquer telemóvel ou PC)
+=================================================================
+
+Esta pasta é a app pronta a publicar na internet, de graça, com o GitHub Pages.
+Depois de publicada, cada pessoa abre o endereço no Safari, adiciona ao ecrã
+principal e passa a ter a app com ícone, a funcionar sem internet.
+Os dados ficam guardados em cada iPhone — o site não guarda nada de ninguém.
+
+
+A) PUBLICAR (só uma vez, no PC, ~10 minutos)
+
+1. Crie uma conta gratuita em https://github.com (botão "Sign up").
+
+2. Crie um repositório:
+   - Canto superior direito: "+" > "New repository".
+   - Repository name: resumo-mensal
+   - Escolha "Public" (o GitHub Pages gratuito precisa de repositório público;
+     só fica visível o código da app, nunca os dados de quem a usa).
+   - Clique "Create repository".
+
+3. Carregue os ficheiros:
+   - Na página do repositório, clique no link "uploading an existing file".
+   - Arraste para lá TODOS os ficheiros desta pasta (index.html, sw.js,
+     manifest.webmanifest e os 4 ícones .png). Não é preciso este .txt.
+   - Em baixo, clique "Commit changes".
+
+4. Ative o site:
+   - Separador "Settings" > menu da esquerda "Pages".
+   - Em "Build and deployment" > Source: "Deploy from a branch".
+   - Branch: "main" e pasta "/ (root)" > "Save".
+   - Espere 1 a 2 minutos e atualize a página: aparece o endereço, do tipo
+     https://O-SEU-UTILIZADOR.github.io/resumo-mensal/
+
+
+B) INSTALAR NO IPHONE (cada pessoa)
+
+1. Abra o endereço no SAFARI (tem de ser o Safari).
+2. Toque no botão Partilhar (quadrado com seta para cima).
+3. Deslize e escolha "Adicionar ao ecrã principal" > "Adicionar".
+4. A partir daí, abra a app SEMPRE pelo ícone "Resumo Mensal".
+   Atenção: os dados da app do ícone são separados dos do Safari.
+
+No Android também funciona: abra o endereço no Chrome > ⋮ > "Instalar app"
+ou "Adicionar ao ecrã principal". No PC: Chrome ou Edge > ícone de instalar
+na barra de endereço.
+
+
+C) NO DIA A DIA
+
+- As folhas em PDF e os anexos abrem o menu Partilhar do iPhone: escolha
+  "Guardar em Ficheiros", "Imprimir", Mail, etc.
+- Faça "Os Meus Dados" > "Exportar cópia" no fim de cada mês e guarde o
+  ficheiro (Ficheiros, iCloud Drive ou e-mail). Se apagar a app do ecrã
+  principal, os dados perdem-se.
+
+
+D) ATUALIZAR A APP
+
+- Quando houver uma versão nova, no GitHub entre no repositório >
+  "Add file" > "Upload files", arraste o novo index.html (e o sw.js, se
+  também vier) > "Commit changes".
+- Os iPhones recebem a atualização da próxima vez que abrirem a app com
+  internet (pode ser preciso fechar e abrir a app duas vezes). Os dados
+  mantêm-se.
