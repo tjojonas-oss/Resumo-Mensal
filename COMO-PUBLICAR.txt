@@ -21,7 +21,10 @@ A) PUBLICAR (só uma vez, no PC, ~10 minutos)
 3. Carregue os ficheiros:
    - Na página do repositório, clique no link "uploading an existing file".
    - Arraste para lá TODOS os ficheiros desta pasta (index.html, sw.js,
-     manifest.webmanifest e os 4 ícones .png). Não é preciso este .txt.
+     manifest.webmanifest e os 4 ícones .png) E a pasta "forms" (com as
+     3 folhas digitalizadas). Não é preciso este .txt.
+   - Nota: com o repositório público, as folhas digitalizadas ficam
+     acessíveis a quem tiver o endereço (sem quaisquer dados pessoais).
    - Em baixo, clique "Commit changes".
 
 4. Ative o site:
