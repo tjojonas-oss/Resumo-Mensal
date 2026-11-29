@@ -1,0 +1,55 @@
+{
+ "versao": 26,
+ "ficheiros": {
+  "index.html": {
+   "url": "android/index.html",
+   "sha256": "bebb38daaf00b37e181d002306aed920331467a9326befc8e9a453b45aab3f27",
+   "tam": 190824
+  },
+  "fonts/inter-400.woff": {
+   "url": "fonts/inter-400.woff",
+   "sha256": "2ef00053817a4e8c4f94e726c6091d17afe9db99a4166940149438b72ae43d40",
+   "tam": 23728
+  },
+  "fonts/inter-600.woff": {
+   "url": "fonts/inter-600.woff",
+   "sha256": "77a2cc5cfda8be255050ff106fc6b997bc13ae55ede98d65a73262ea3c6c55c6",
+   "tam": 25808
+  },
+  "fonts/inter-800.woff": {
+   "url": "fonts/inter-800.woff",
+   "sha256": "8afbde2da42a7afe857fe2cdab7403bfc40b788a58ea40b3ccedcf3dfb23da3c",
+   "tam": 26128
+  },
+  "fonts/plexmono-500.woff": {
+   "url": "fonts/plexmono-500.woff",
+   "sha256": "22bad3480b87789cbbf6dd10455f53672b3fe62481d1026569f1ceb08bbe2b1d",
+   "tam": 17504
+  },
+  "fonts/plexmono-600.woff": {
+   "url": "fonts/plexmono-600.woff",
+   "sha256": "5e4b059988c3a09499ccd6ec10e6f8eb3f556677b3d0014e61c976f9c8ba98f9",
+   "tam": 17864
+  },
+  "forms/deslocacao.jpg": {
+   "url": "forms/deslocacao.jpg",
+   "sha256": "1365302e15ee2596f1a6675116a639c5bd279924400453a628aa01b78c248a5d",
+   "tam": 544281
+  },
+  "forms/justificacao.jpg": {
+   "url": "forms/justificacao.jpg",
+   "sha256": "7d49868b54c6a9375a7e065dfd4ec629e0ae05967826a4fa7781cd57d74767af",
+   "tam": 289032
+  },
+  "forms/registo.jpg": {
+   "url": "forms/registo.jpg",
+   "sha256": "1eabcb867c5604b3a0639d23e7ec5f7a99a70290504777d4537a743121f50808",
+   "tam": 209733
+  },
+  "forms/requisicao.jpg": {
+   "url": "forms/requisicao.jpg",
+   "sha256": "f045336547ffa60adffc97340301699a4445d6a262f8003be65c0016e91c2de7",
+   "tam": 206489
+  }
+ }
+}
