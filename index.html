@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#236589">
 <script>window.PWA=true</script>
 
-<meta name="app-version" content="44">
+<meta name="app-version" content="47">
 <title>Resumo Mensal</title>
 <link rel="preload" href="fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
 <style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-800.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plexmono-600.woff) format("woff")}</style>
@@ -153,6 +153,20 @@ h2{font-size:19px;margin:18px 0 8px}
 .empty{padding:10px 0}details summary{min-height:40px}
 
 /* ---- Layout A: navegação inferior ---- */
+.illus{background:#fff4d6;border:2px solid #e0a100;border-radius:10px;padding:12px 14px;margin:12px 0;color:#3d2c00}.illus b:first-child{font-size:16px}.illus p{margin:6px 0 0;font-size:14.5px;line-height:1.45}
+.vnbtn{margin-top:8px;width:100%;min-height:46px;font-weight:700;color:var(--pri);border-color:var(--pri)}
+.vndlg{width:min(560px,100vw);max-width:100vw;max-height:88vh;margin:auto auto 0;border:0;border-radius:16px 16px 0 0;padding:0;background:var(--bg);color:var(--ink)}.vndlg::backdrop{background:rgba(0,0,0,.45)}
+.vnh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 4px;background:var(--bg);z-index:1}.vnh h2{margin:0;border:0!important;padding:0!important;font-size:19px}.vnh button{min-height:44px;min-width:44px}
+#vnq{margin:4px 14px 8px;width:calc(100% - 28px)}.vnl{padding:0 14px 20px;overflow:auto;max-height:calc(88vh - 120px)}.vnl h3{font-size:14px;color:var(--mut);margin:12px 0 6px}
+.vnl button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;min-height:48px;padding:10px 12px;margin-bottom:6px;font-weight:400;background:var(--fld)}.vnl button b{flex:none;min-width:44px;color:var(--pri)}.vnl button[hidden],.vnl section[hidden]{display:none}
+
+.slot[hidden],.fld[hidden],.m-sol[hidden]{display:none!important}
+.jctog{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;margin:4px 0}.jctog input{width:22px;height:22px;accent-color:var(--pri)}
+.today .tm.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--fld);font-weight:600}.seg label{flex:1 1 0;justify-content:center;color:var(--ink);font-size:15px;margin:0}.seg input{width:20px;height:20px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--pri)}.seg label:has(input:checked){border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.mcalh{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin-bottom:6px}.mcalh b::first-letter{text-transform:uppercase}.mcalh button{min-height:44px;padding:0}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.mcal .h{text-align:center;font-size:12px;color:var(--mut)}.mcal button{min-height:44px;padding:0;border-radius:8px;font-weight:600;background:var(--fld)}.mcal button.off{color:var(--mut);background:var(--soft)}.mcal button.fl{box-shadow:inset 0 -3px 0 var(--c3)}.mcal button[aria-pressed="true"]{background:var(--pri);color:var(--pon);border-color:var(--pri)}
+
 .fixt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--mut)}.fixt button{min-height:36px;padding:0 10px}
 
 .pgrp{display:block;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--fld)}.pgrp:not([open]){padding-bottom:0}.pgrp>summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}.pgin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:12px}.pgin .w{grid-column:1/-1}@media(max-width:520px){.pgin{grid-template-columns:1fr}}
@@ -346,6 +360,7 @@ const weekOf=s=>{const d=parseD(s),w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);c
 function buildPonto(){return `<section class="tc" aria-label="Cartão de ponto">
 <div class="tch"><div><b id="dlabel"></b><div id="drest" class="rest"></div></div><div class="daynav"><button type="button" id="dprev" aria-label="Dia anterior">‹</button><input type="date" id="dpick" aria-label="Escolher dia"><button type="button" id="dnext" aria-label="Dia seguinte">›</button></div></div>
 <div id="dabs" class="abs"></div>
+<label class="jctog"><input type="checkbox" id="jc"> Jornada contínua</label>
 ${SLOTS.map(([k,l])=>`<div class="slot" data-k="${k}"><span>${l}</span><input type="time" id="t-${k}" aria-label="${l}"></div>`).join('')}
 <button class="stamp" id="stamp" type="button"></button></section>
 <div class="tot t3"><div><small>Neste dia</small><b id="tday">0h00</b></div><div><small>Esta semana</small><b id="tweek">0h00</b></div><div><small>Saldo até hoje</small><b id="tbal">0h00</b></div></div>
@@ -353,8 +368,11 @@ ${SLOTS.map(([k,l])=>`<div class="slot" data-k="${k}"><span>${l}</span><input ty
 <div class="chips" id="pchips" hidden></div>
 <div class="bar"><button type="button" id="hab"></button><button type="button" id="absbtn">Marcar ausência</button><button type="button" class="pri" id="multi">Preencher vários dias</button></div>
 ${genBar(['registo'])}<form class="f" id="mform" hidden>
-<div class="fld"><label for="m-de">De *</label><input type="date" id="m-de" required></div>
-<div class="fld"><label for="m-ate">Até *</label><input type="date" id="m-ate" required></div>
+<div class="fld w seg" role="radiogroup" aria-label="Que dias"><label><input type="radio" name="m-modo" value="seg" checked> Dias seguidos</label><label><input type="radio" name="m-modo" value="sol"> Escolher dias soltos</label></div>
+<div class="fld m-seg"><label for="m-de">De *</label><input type="date" id="m-de"></div>
+<div class="fld m-seg"><label for="m-ate">Até *</label><input type="date" id="m-ate"></div>
+<div class="fld w m-sol" hidden><div class="mcalh"><button type="button" id="mc-prev" aria-label="Mês anterior">‹</button><b id="mc-tit"></b><button type="button" id="mc-next" aria-label="Mês seguinte">›</button></div><div class="mcal" id="mcal"></div><p class="note">Toque nos dias que quer preencher; toque de novo para tirar.</p></div>
+<div class="fld w chk"><label><input type="checkbox" id="m-jc"> Jornada contínua (só entrada e saída)</label></div>
 ${SLOTS.map(([k,l])=>`<div class="fld"><label for="m-${k}">${l}</label><input type="time" id="m-${k}"></div>`).join('')}
 <div class="fld w chk"><label><input type="checkbox" id="m-uteis" checked> Só dias úteis (salta fins de semana e feriados)</label>
 <label><input type="checkbox" id="m-aus" checked> Saltar dias de férias ou faltas</label>
@@ -367,21 +385,35 @@ function wirePonto(){
  $('#dprev').onclick=()=>go(-1);$('#dnext').onclick=()=>go(1);
  $('#dpick').onchange=e=>{if(e.target.value){day=e.target.value;fill()}};
  SLOTS.forEach(([k])=>$('#t-'+k).onchange=e=>setSlot(k,e.target.value));
+ $('#jc').onchange=e=>setJC(day,e.target.checked);
  $('#absbtn').onclick=()=>{pendingNew='faltas';location.hash='faltas'};
  $('#dnote').onchange=e=>setSlot('nota',e.target.value.trim());
- $('#pchips').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const[e1,s1,e2,s2]=b.dataset.h.split(','),old=recs['p-'+day];save('p-'+day,{kind:'ponto',data:day,...(old||{}),e1,s1,e2,s2});toast('Dia preenchido: '+b.textContent,()=>old?save('p-'+day,old):del('p-'+day))};
- $('#hab').onclick=()=>{const p={kind:'ponto',data:day,...(recs['p-'+day]||{}),...HAB()};save('p-'+day,p);toast('Dia preenchido com o horário habitual.')};
+ $('#pchips').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const[e1,s1,e2,s2]=b.dataset.h.split(','),old=recs['p-'+day];save('p-'+day,{kind:'ponto',data:day,...(old||{}),e1,s1,e2,s2,jc:!s1&&!e2});toast('Dia preenchido: '+b.textContent,()=>old?save('p-'+day,old):del('p-'+day))};
+ $('#hab').onclick=()=>{const p={kind:'ponto',data:day,...(recs['p-'+day]||{}),...(jcOf(day)?{...HABJC(),jc:true}:{...HAB(),jc:false})};save('p-'+day,p);toast('Dia preenchido com o horário habitual.')};
  const mf=$('#mform'),mi=k=>$('#m-'+k);
- $('#multi').onclick=()=>{if(!mf.hidden){mf.hidden=true;return}const src=recs['p-'+day],base=src&&SLOTS.every(([k])=>src[k])?src:HAB();mi('de').value=day;mi('ate').value=day;SLOTS.forEach(([k])=>mi(k).value=base[k]||'');mf.hidden=false;prev();mi('de').focus()};
+ let mSel=new Set(),mcM=day.slice(0,7);
+ const modo=()=>(mf.querySelector('[name=m-modo]:checked')||{}).value||'seg';
+ const drawCal=()=>{const[y,m]=mcM.split('-').map(Number),n=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7;$('#mc-tit').textContent=monthName(mcM);
+  let h=['S','T','Q','Q','S','S','D'].map(x=>`<span class="h">${x}</span>`).join('')+'<span></span>'.repeat(off);
+  for(let d=1;d<=n;d++){const s=mcM+'-'+pad(d),pr=recs['p-'+s],fill=pr&&SLOTS.some(([k])=>pr[k]);h+=`<button type="button" data-s="${s}" class="${isWork(s)?'':'off'}${fill?' fl':''}" aria-pressed="${mSel.has(s)}">${d}</button>`}
+  $('#mcal').innerHTML=h};
+ $('#mcal').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=b.dataset.s;mSel.has(s)?mSel.delete(s):mSel.add(s);b.setAttribute('aria-pressed',mSel.has(s));prev()};
+ const mvM=n=>{const[y,m]=mcM.split('-').map(Number),d=new Date(y,m-1+n,1);mcM=d.getFullYear()+'-'+pad(d.getMonth()+1);drawCal()};
+ $('#mc-prev').onclick=()=>mvM(-1);$('#mc-next').onclick=()=>mvM(1);
+ const showModo=()=>{const sol=modo()==='sol';mf.querySelectorAll('.m-seg').forEach(x=>x.hidden=sol);mf.querySelector('.m-sol').hidden=!sol;mi('uteis').closest('label').hidden=sol;if(sol)drawCal();prev()};
+ mf.querySelectorAll('[name=m-modo]').forEach(r=>r.onchange=showModo);
+ const showJC=()=>{const on=mi('jc').checked;['s1','e2'].forEach(k=>mi(k).closest('.fld').hidden=on);if(on){const h=HABJC();if(!mi('e1').value)mi('e1').value=h.e1;if(!mi('s2').value||mi('s2').value===HAB().s2)mi('s2').value=h.s2}};
+ mi('jc').onchange=()=>{showJC();if(mi('jc').checked){const h=HABJC();mi('e1').value=h.e1;mi('s2').value=h.s2}else{const h=HAB();SLOTS.forEach(([k])=>mi(k).value=h[k]||'')}prev()};
+ $('#multi').onclick=()=>{if(!mf.hidden){mf.hidden=true;return}const jc=jcOf(day),src=recs['p-'+day],base=src&&SLOTSD(day).every(([k])=>src[k])?src:jc?HABJC():HAB();mi('de').value=day;mi('ate').value=day;SLOTS.forEach(([k])=>mi(k).value=base[k]||'');mi('jc').checked=jc;mSel=new Set();mcM=day.slice(0,7);showJC();showModo();mf.hidden=false;mi('de').focus()};
  $('#m-cancel').onclick=()=>{mf.hidden=true};
- const days=()=>{const a=mi('de').value,z=mi('ate').value,out=[];if(!a||!z||z<a)return out;let n=0;eachDay(a,z,s=>{if(++n>400)return;if(mi('uteis').checked&&!isWork(s))return;if(mi('aus').checked&&absent(s))return;const p=recs['p-'+s];if(!mi('sub').checked&&p&&SLOTS.some(([k])=>p[k]))return;out.push(s)});return out};
- const prev=()=>{const d=days(),a=mi('de').value,z=mi('ate').value;$('#m-prev').textContent=z&&a&&z<a?'A data final é anterior à inicial.':d.length?`Vai preencher ${d.length} ${d.length===1?'dia':'dias'}: ${d.map(s=>WD[parseD(s).getDay()]+' '+s.slice(8)).join(', ')}.`:'Nenhum dia a preencher com estas opções.';$('#m-go').disabled=!d.length};
+ const days=()=>{if(modo()==='sol')return[...mSel].sort().filter(s=>{if(mi('aus').checked&&absent(s))return false;const p=recs['p-'+s];return mi('sub').checked||!(p&&SLOTS.some(([k])=>p[k]))});const a=mi('de').value,z=mi('ate').value,out=[];if(!a||!z||z<a)return out;let n=0;eachDay(a,z,s=>{if(++n>400)return;if(mi('uteis').checked&&!isWork(s))return;if(mi('aus').checked&&absent(s))return;const p=recs['p-'+s];if(!mi('sub').checked&&p&&SLOTS.some(([k])=>p[k]))return;out.push(s)});return out};
+ const prev=()=>{const d=days(),a=mi('de').value,z=mi('ate').value;$('#m-prev').textContent=modo()==='seg'&&z&&a&&z<a?'A data final é anterior à inicial.':modo()==='sol'&&!mSel.size?'Escolha os dias no calendário.':d.length?`Vai preencher ${d.length} ${d.length===1?'dia':'dias'}: ${d.map(s=>WD[parseD(s).getDay()]+' '+s.slice(8)).join(', ')}.`:'Nenhum dia a preencher com estas opções.';$('#m-go').disabled=!d.length};
  mf.addEventListener('input',prev);mf.addEventListener('change',prev);
- mf.onsubmit=e=>{e.preventDefault();const d=days(),t={};SLOTS.forEach(([k])=>t[k]=mi(k).value);if(!d.length)return;
+ mf.onsubmit=e=>{e.preventDefault();const d=days(),t={},jc=mi('jc').checked;SLOTS.forEach(([k])=>t[k]=mi(k).value);t.jc=jc;if(jc){t.s1='';t.e2=''}if(!d.length)return;
   const old=d.map(s=>[s,recs['p-'+s]]);d.forEach(s=>save('p-'+s,{kind:'ponto',data:s,...(recs['p-'+s]||{}),...t}));
-  if(mi('hab').checked)save('cfg',{...cfg(),hab:t});mf.hidden=true;
+  if(mi('hab').checked)save('cfg',jc?{...cfg(),habJC:{e1:t.e1,s2:t.s2},jc:true}:{...cfg(),hab:{e1:t.e1,s1:t.s1,e2:t.e2,s2:t.s2},jc:false});mf.hidden=true;
   toast(`${d.length} ${d.length===1?'dia preenchido':'dias preenchidos'}.`,()=>old.forEach(([s,o])=>o?save('p-'+s,o):del('p-'+s)))};
- $('#stamp').onclick=()=>{const p=recs['p-'+day]||{};const nx=SLOTS.find(([k])=>!p[k]);if(nx){setSlot(nx[0],nowHM());toast(nx[1]+' registada às '+nowHM()+'.')}};
+ $('#stamp').onclick=()=>{const p=recs['p-'+day]||{};const nx=SLOTSD(day).find(([k])=>!p[k]);if(nx){setSlot(nx[0],nowHM());toast(nx[1]+' registada às '+nowHM()+'.')}};
 }
 function setSlot(k,v){const id='p-'+day,p={kind:'ponto',data:day,...(recs[id]||{})};if((p[k]||'')===v)return;p[k]=v;if(!SLOTS.some(([s])=>p[s])&&!p.nota)return del(id);save(id,p)}
 function topHorarios(){const c={};for(const[k,r]of Object.entries(recs)){if(!k.startsWith('p-')||!r||!r.e1||!r.s2)continue;const key=[r.e1,r.s1||'',r.e2||'',r.s2].join(',');c[key]=(c[key]||0)+1}
@@ -391,6 +423,7 @@ function fillPonto(){
  {const pc=$('#pchips');if(pc){const T=topHorarios(),cur=[p.e1||'',p.s1||'',p.e2||'',p.s2||''].join(',');const h=T.length?'<span>Mais usados:</span>'+T.map(k=>{const[a,b,c,d]=k.split(',');return `<button type="button" data-h="${k}"${k===cur?' aria-pressed="true"':''}>${b&&c?`${a}–${b} · ${c}–${d}`:`${a}–${d}`}</button>`}).join(''):'';if(pc.innerHTML!==h)pc.innerHTML=h;pc.hidden=!T.length}}
  $('#dlabel').textContent=(isToday?'Hoje, ':'')+longDay(day);$('#drest').textContent=restLabel(day);
  if(document.activeElement!==$('#dpick'))$('#dpick').value=day;
+ const jc=jcOf(day),SL=SLOTSD(day);$('#jc').checked=jc;document.querySelectorAll('.slot').forEach(x=>{x.hidden=jc&&(x.dataset.k==='s1'||x.dataset.k==='e2')});
  let last=null;SLOTS.forEach(([k])=>{const i=$('#t-'+k);if(document.activeElement!==i)i.value=p[k]||'';if(p[k])last=k});
  document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('last',s.dataset.k===last));
  if(document.activeElement!==$('#dnote'))$('#dnote').value=p.nota||'';
@@ -398,15 +431,22 @@ function fillPonto(){
  const away=ab.length&&!SLOTS.some(([k])=>p[k]);$('.tc').classList.toggle('away',!!away);
  $('#dabs').innerHTML=ab.map(([t,n])=>`${esc(t)}${n?`<small>${esc(n)}</small>`:''}`).join('<br>');
  $('#absbtn').style.display=ab.length?'none':'';
- const nx=SLOTS.find(([k])=>!p[k]),b=$('#stamp');
+ const nx=SL.find(([k])=>!p[k]),b=$('#stamp');
  b.style.display=isToday&&!away?'':'none';b.disabled=!nx;b.textContent=nx?'Registar '+nx[1].toLowerCase()+' agora':'Dia completo';
- const hb=HAB(),hbt=$('#hab');hbt.textContent=`Horário habitual (${hb.e1}–${hb.s1}, ${hb.e2}–${hb.s2})`;hbt.style.display=SLOTS.some(([k])=>p[k])||ab.length?'none':'';
+ const hb=HAB(),hj=HABJC(),hbt=$('#hab');hbt.textContent=jc?`Horário habitual (${hj.e1}–${hj.s2})`:`Horário habitual (${hb.e1}–${hb.s1}, ${hb.e2}–${hb.s2})`;hbt.style.display=SLOTS.some(([k])=>p[k])||ab.length?'none':'';
  $('#tday').textContent=fmtH(dayMins(p));
  const[a,z]=weekOf(day);let w=0;eachDay(a,z,s=>w+=dayMins(recs['p-'+s]));
  const goal=goalMins(a,z);
  $('#tweek').textContent=fmtH(w);$('#tbal').textContent=(w-goal>=0?'+':'')+fmtH(w-goal);
 }
 const HAB=()=>({e1:'09:00',s1:'13:00',e2:'14:00',s2:'18:00',...(cfg().hab||{})});
+/* Jornada contínua: só Entrada e Saída; na folha, «jornada» / «contínua» nas colunas do almoço */
+const jcOf=d=>{const r=recs['p-'+d];return r&&'jc'in r?!!r.jc:!!cfg().jc};
+const SLOTSD=d=>jcOf(d)?SLOTS.filter(([k])=>k==='e1'||k==='s2'):SLOTS;
+const addHM=(t,m)=>{const x=mins(t);if(x==null)return'';const y=Math.min(23*60+59,x+m);return pad(Math.floor(y/60))+':'+pad(y%60)};
+const HABJC=()=>{const C=cfg();if(C.habJC&&C.habJC.e1)return{e1:C.habJC.e1,s2:C.habJC.s2};const e1=HAB().e1;return{e1,s2:addHM(e1,Math.round((Number(C.horasDia)||7)*60))}};
+function setJC(d,on){const id='p-'+d,old=recs[id],p={kind:'ponto',data:d,...(old||{}),jc:on};if(on){delete p.s1;delete p.e2}save(id,p);if(!!cfg().jc!==on)save('cfg',{...cfg(),jc:on});
+ if(on&&old&&(old.s1||old.e2))toast('Jornada contínua: apagadas as horas do almoço.',()=>save(id,old));else toast(on?'Jornada contínua: só entrada e saída.':'Horário com pausa para almoço.')}
 const absent=s=>[...of('ferias'),...of('falta')].some(([,r])=>!r.horas&&s>=r.inicio&&s<=(r.fim||r.inicio));
 const goalMins=(a,z)=>{const t=today();if(z>t)z=t;if(z<a)return 0;return cfg().horasDia*60*(workdays(a,z)-offDays(a,z))};
 const offDays=(a,z)=>{const set=new Set();for(const[,r]of[...of('ferias'),...of('falta')])if(!r.horas)eachDay(r.inicio,r.fim,s=>{if(s>=a&&s<=z&&isWork(s))set.add(s)});return set.size};
@@ -415,12 +455,12 @@ const offDays=(a,z)=>{const set=new Set();for(const[,r]of[...of('ferias'),...of(
 const subRef=y=>{const v=yv(y).subRef;return v==null||v===''?6.15:Number(v)||0};
 const ajPanel=()=>`<details class="ajcfg"><summary>Valores das ajudas de custo e do subsídio de refeição (€ por dia)</summary><form class="f" id="ajform"><div class="fld w yrow"><label for="ajY">Valores para o ano</label><select id="ajY"></select><p class="note" id="ajYn"></p></div><div class="fld w"><div class="ajv">${[25,50,75,100].map(p=>`<label>${p}%<input id="aj${p}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>`).join('')}</div></div><div class="fld"><label for="ajSR">Subsídio de refeição (€ por dia) — descontado no boletim itinerário</label><input id="ajSR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="6,15"></div><div class="acts"><button class="pri" type="submit">Guardar valores</button></div></form></details>`;
 const yOpts=sel=>{const now=+today().slice(0,4),ys=new Set([now-1,now,now+1,+curY(),...Object.keys(cfg().anos||{}).map(Number)]);return[...ys].sort().map(y=>`<option${y===+sel?' selected':''}>${y}</option>`).join('')};
-const yNote=y=>yHas(y)?'':`<b>${y} ainda não tem valores guardados</b>: estão preenchidos os do ano anterior. Confirme ou corrija e guarde.`;
+const yNote=y=>yHas(y)||!Object.keys(cfg().anos||{}).length?'':`<b>${y} ainda não tem valores guardados</b>: estão preenchidos os do ano anterior. Confirme ou corrija e guarde.`;
 function wireAj(){const f=$('#ajform');if(!f)return;const sy=$('#ajY');let y=curY();sy.innerHTML=yOpts(y);
  const load=()=>{y=sy.value;const V=yv(y),A=V.ajVal||{};[25,50,75,100].forEach(p=>{$('#aj'+p).value=A[p]?A[p]:''});$('#ajSR').value=subRef(y).toFixed(2);$('#ajYn').innerHTML=yNote(y)};
  sy.onchange=load;load();if(!Object.values(yv(y).ajVal||{}).some(Number)||!yHas(y))f.closest('details').open=true;
  f.onsubmit=e=>{e.preventDefault();saveYear(sy.value,{ajVal:Object.fromEntries([25,50,75,100].map(p=>[p,Number(String($('#aj'+p).value).replace(',','.'))||0])),subRef:String($('#ajSR').value).trim()===''?6.15:Number(String($('#ajSR').value).replace(',','.'))||0});$('#ajYn').innerHTML='';toast(`Valores de ${sy.value} guardados.`)}}
-function buildList(v){const c=K[v];return `${v==='deslocacoes'||v==='ajudas'?ajPanel():''}${v==='horas'?hxPanel():''}<div class="bar"><div id="stats" class="note"></div><button class="pri" type="button" id="new">+ ${c.novo||'Nova'} ${esc(c.one)}</button></div>${genBar({deslocacoes:['desl'],ajudas:['boletim','boletimBranco'],ferias:['ferias'],faltas:['faltas'],viaturas:['req'],horas:['hextra','hextraBranco']}[v]||[])}<div id="formbox"></div><ul class="list" id="list"></ul>`}
+function buildList(v){const c=K[v];return `${v==='ajudas'?'<div class="illus" role="note"><b>⚠️ Boletim itinerário: folha de apoio</b><p>Este documento tem de ser entregue <b>preenchido à mão</b>. A versão gerada pela app serve apenas de rascunho, com os seus dados já organizados, para os passar com facilidade para o boletim. Se precisar, pode gerar aqui mesmo um boletim <b>em branco</b>.</p></div>':''}${v==='deslocacoes'||v==='ajudas'?ajPanel():''}${v==='horas'?hxPanel():''}<div class="bar"><div id="stats" class="note"></div><button class="pri" type="button" id="new">+ ${c.novo||'Nova'} ${esc(c.one)}</button></div>${genBar({deslocacoes:['desl'],ajudas:['boletim','boletimBranco'],ferias:['ferias'],faltas:['faltas'],viaturas:['req'],horas:['hextra','hextraBranco']}[v]||[])}<div id="formbox"></div><ul class="list" id="list"></ul>`}
 function fieldHtml([k,l,t,req,opts],v){const id='f-'+k,r=req?' required':'';let inp;
  if(t==='select'){const flat=opts.flatMap(o=>o.g?o.o:[o]),one=o=>`<option${o===v?' selected':''}>${esc(o)}</option>`;
   inp=`<select id="${id}" name="${k}"${r}>${req?'':'<option value=""></option>'}${v&&!flat.includes(v)?one(v):''}${opts.map(o=>o.g?`<optgroup label="${esc(o.g)}">${o.o.map(one).join('')}</optgroup>`:one(o)).join('')}</select>`}
@@ -451,6 +491,8 @@ function formHelpers(v,isNew){const f=$('#frm');
   if(top.length){const dl=document.createElement('datalist');dl.id='dl-destino';dl.innerHTML=top.slice(0,20).map(d=>`<option value="${esc(d)}">`).join('');f.appendChild(dl);inp.setAttribute('list','dl-destino');inp.setAttribute('autocomplete','off');
    const ch=document.createElement('div');ch.className='chips';ch.setAttribute('aria-label','Locais mais usados');ch.innerHTML='<span>Mais usados:</span>'+top.slice(0,6).map(d=>`<button type="button" data-d="${esc(d)}">${esc(d)}</button>`).join('');inp.closest('.fld').appendChild(ch);
    ch.onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;inp.value=b.dataset.d;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}}}}
+ if(v==='deslocacoes'&&isVN()){const mo=$('#f-motivo');if(mo){const bt=document.createElement('button');bt.type='button';bt.className='vnbtn';bt.textContent='Escolher ação (Vigilantes da Natureza)';mo.closest('.fld').appendChild(bt);
+  bt.onclick=()=>vnPick(a=>{const cur=mo.value.trim();mo.value=cur?cur+'\n'+a:a;mo.dispatchEvent(new Event('input',{bubbles:true}));toast('Ação acrescentada ao objetivo.')});}}
  if(v==='deslocacoes')distBox(f,isNew);
  if(v==='deslocacoes'){const n=$('#f-nota');if(n){n.placeholder='Vão para o boletim itinerário. Uma linha por dia, ex.:\nC/ almoço e jantar, s/ dormida\nC/ almoço, s/ dormida';n.rows=3}}
  if(v==='deslocacoes'){const d=$('#f-data'),r=$('#f-dataReg'),n=$('#f-ajDias'),p=$('#f-ajPct'),va=$('#f-ajValor');
@@ -872,6 +914,7 @@ function scanRegisto(P,m){const C=cfg(),[y,mm]=m.split('-').map(Number),n=new Da
  const X=[27.7,48.7,69.5,90.4,111.3,133.7],T=94.6,H=4.952;
  for(let i=1;i<=n;i++){const yy=T+(i-1)*H+3.55,s=m+'-'+pad(i),p=recs['p-'+s]||{};
   SLOTS.forEach(([k],j)=>{if(p[k])P.text(p[k],(X[j]+X[j+1])/2,yy,{size:9.5,align:'center'})});
+  if(p.jc&&(p.e1||p.s2)){P.text('jornada',(X[1]+X[2])/2,yy,{size:9.5,align:'center'});P.text('contínua',(X[2]+X[3])/2,yy,{size:9.5,align:'center'})}
   if(!SLOTS.some(([k])=>p[k])&&(!isWork(s)||covering('falta',s)||covering('ferias',s))){const my=T+(i-1)*H+H/2;[0,1,2,3].forEach(j=>{const c=(X[j]+X[j+1])/2,h=(X[j+1]-X[j])*.28;P.line(c-h,my,c+h,my,.35)})}
   const d=restCell(s,p);if(d)P.fit(d,112.4,yy-.15,20.6,{size:7.5})}
  return true}
@@ -996,8 +1039,18 @@ function fillHx(){const box=$('#hxres');if(!box)return;const X=hxCalc(month);let
   <tfoot><tr><td colspan="3">Total</td><td>${hm(X.tot.a)}</td><td>${hm(X.tot.b)}</td><td>${hm(X.tot.c)}</td><td>${eur(X.tot.v)}</td></tr></tfoot></table></div>
   <p class="note">Valor da hora: ${eur(X.base)}. Se preferir compensar em tempo: ${(Math.round(X.comp*100)/100).toLocaleString('pt-PT')} h, cerca de ${(Math.round(X.compDias*10)/10).toLocaleString('pt-PT')} dias de ${X.dia/60} h.</p>`}
  if(box.innerHTML!==h)box.innerHTML=h}
+/* Ações dos Vigilantes da Natureza (relatório DVPF-ALT) */
+const VN_ACOES=["I.1-Observação do cumprimento da legislação florestal", "I.2-Observação do cumprimento dos POAP", "I.3-Observação do cumprimento do RJCNB", "I.4-Defesa da Floresta Contra Incêndios", "II.1-Fiscalização das pronúncias do ICNF", "II.3-Verificação de Queixas/Denúncias/Reclamações", "II.4-Fiscalização do Cumprimento da Legislação Florestal", "II.5-Fiscalização do Cumprimento de Convenções Internacionais", "II.6-Fiscalização do Cumprimento dos POAP", "II.7-Fiscalização do Cumprimento do Plano Sectorial da RN2000", "II.8-Controlo prévio à pronúncia do ICNF", "II.9-Fiscalização de Pesca na DRCNF-ALT", "II.10-Fiscalização de Caça na DRCNF-ALT", "II.11-Fiscalização do Cumprimento da legislação BEAC", "III.1-Ações de Sensibilização da População Local", "III.2-Ações de Sensibilização de Visitantes", "III.3-Ações de Grupos Organizados", "III.4-Acompanhamento de visitas em Áreas Classificadas", "IV.1-Ações de Monitorização de Espécies", "IV.2-Ações de Monitorização de Habitats", "IV.3-Seguimento de Lince ibérico", "IV.4-Acompanhamento de Estudos Técnico-Científicos", "V.1-Ações de Prospeção de Agentes Bióticos Nocivos", "V.2-Ações de Prospeção do Nematode do Pinheiro", "V.3-Ações de Prospeção da Xylella fastidiosa", "VI.1-Recolha e Transporte de Animais Feridos", "VI.2-Ações de Coordenação e Apoio a Projetos de Conservação da Natureza", "VI.3-Ações de Coordenação e Apoio a Projetos Florestais", "VI.4-Controlo de Espécies Invasoras", "VI.5-Gestão de Campos de Alimentação", "VI.6-Gestão de Estruturas", "VI.7-Formação profissional, Congressos e Seminários", "VI.8-Reuniões, Contencioso, Trabalho Administrativo e Viaturas"];
+const VN_MISS={I:'I — Observação',II:'II — Fiscalização',III:'III — Sensibilização',IV:'IV — Monitorização',V:'V — Prospeção',VI:'VI — Apoio, gestão e outras ações'};
+const isVN=()=>/vigilante/i.test(cfg().carreira||'');
+function vnPick(onPick){let d=$('#vndlg');if(!d){d=document.createElement('dialog');d.id='vndlg';d.className='vndlg';document.body.appendChild(d)}
+ const groups={};VN_ACOES.forEach(a=>{const g=a.split('.')[0];(groups[g]=groups[g]||[]).push(a)});
+ d.innerHTML=`<form method="dialog" class="vnh"><h2>Escolher a ação</h2><button class="ghost" value="x" aria-label="Fechar">✕</button></form><input type="search" id="vnq" placeholder="Procurar (ex.: lince, caça, incêndios)" aria-label="Procurar ação"><div class="vnl" id="vnl">${Object.entries(groups).map(([g,l])=>`<section data-g="${g}"><h3>${VN_MISS[g]||g}</h3>${l.map(a=>{const[c,...t]=a.split('-');return `<button type="button" data-a="${esc(a)}"><b>${c}</b><span>${esc(t.join('-'))}</span></button>`}).join('')}</section>`).join('')}</div>`;
+ d.querySelector('#vnq').oninput=e=>{const q=e.target.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const qs=q.split(/\s+/).filter(Boolean);d.querySelectorAll('[data-a]').forEach(b=>{const ws=b.dataset.a.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9.]+/);b.hidden=qs.length&&!qs.every(x=>ws.some(w=>w.startsWith(x)))});d.querySelectorAll('section').forEach(s=>s.hidden=![...s.querySelectorAll('[data-a]')].some(b=>!b.hidden))};
+ d.querySelector('#vnl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;d.close();onPick(b.dataset.a)};
+ d.showModal()}
 async function useForms(P,names){let ok=true;for(const[k,n]of names){const f=await formImg(n);if(f)P.imgs[k]=f;else ok=false}return ok}
-const GEN={req:['Requisição de veículo','requisicao-veiculo',sheetReqs],registo:['Registo mensal de assiduidade','registo-mensal',(P,m)=>sheetRegisto(P,m)],desl:['Deslocação em serviço','deslocacao-servico',sheetDesl],faltas:['Justificação de ausência','justificacao-ausencia',(P,m)=>sheetAus(P,m,['falta'])],ferias:['Justificação de ausência (férias)','justificacao-ferias',(P,m)=>sheetAus(P,m,['ferias'])],viat:['Requisições de viaturas','requisicoes-viaturas',sheetViat],boletim:['Boletim itinerário','boletim-itinerario',sheetBoletim],hextra:['Horas extraordinárias','horas-extraordinarias',(P,m)=>sheetHextra(P,m)],hextraBranco:['Horas extraordinárias em branco','horas-extraordinarias-em-branco',(P,m)=>sheetHextra(P,m,true)],boletimBranco:['Boletim itinerário em branco','boletim-itinerario-em-branco',P=>{if(!P.imgs.bol1||!P.imgs.bol2)return false;P.page();P.bg('bol1');P.page();P.bg('bol2');return true}],tudo:['Todas as folhas','folhas',null]};
+const GEN={req:['Requisição de veículo','requisicao-veiculo',sheetReqs],registo:['Registo mensal de assiduidade','registo-mensal',(P,m)=>sheetRegisto(P,m)],desl:['Deslocação em serviço','deslocacao-servico',sheetDesl],faltas:['Justificação de ausência','justificacao-ausencia',(P,m)=>sheetAus(P,m,['falta'])],ferias:['Justificação de ausência (férias)','justificacao-ferias',(P,m)=>sheetAus(P,m,['ferias'])],viat:['Requisições de viaturas','requisicoes-viaturas',sheetViat],boletim:['Boletim itinerário (rascunho)','boletim-itinerario-rascunho',sheetBoletim],hextra:['Horas extraordinárias','horas-extraordinarias',(P,m)=>sheetHextra(P,m)],hextraBranco:['Horas extraordinárias em branco','horas-extraordinarias-em-branco',(P,m)=>sheetHextra(P,m,true)],boletimBranco:['Boletim itinerário em branco','boletim-itinerario-em-branco',P=>{if(!P.imgs.bol1||!P.imgs.bol2)return false;P.page();P.bg('bol1');P.page();P.bg('bol2');return true}],tudo:['Todas as folhas','folhas',null]};
 async function genSeparate(m){const files=[],one=async(name,need,fn)=>{const P=PDF();await useForms(P,need);if(!Object.keys(P.imgs).length)P.img=await logoImg();if(fn(P)!==false)files.push(new File([P.out()],name,{type:'application/pdf'}))};
  await one(`registo-mensal-${m}.pdf`,[['reg','registo']],P=>sheetRegisto(P,m));
  if(deslRows(m).rows.length)await one(`deslocacao-servico-${m}.pdf`,[['desl','deslocacao']],P=>sheetDesl(P,m));
@@ -1221,7 +1274,7 @@ const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 let pendingAct=null;
 function buildInicio(){return `<p class="hi" id="hi"></p>
 <section class="tc today" aria-label="Hoje"><div class="tch"><div><b id="hdia"></b><div id="hrest" class="rest"></div></div><button type="button" class="lnk" id="hedit">Editar</button></div>
-<div id="habs" class="abs"></div><div class="tm" id="htm"></div><button class="stamp" id="hstamp" type="button"></button></section>
+<div id="habs" class="abs"></div><label class="jctog"><input type="checkbox" id="hjc"> Jornada contínua</label><div class="tm" id="htm"></div><button class="stamp" id="hstamp" type="button"></button></section>
 <div class="tot t3"><div><small>Hoje</small><b id="htday">0h00</b></div><div><small>Esta semana</small><b id="htweek">0h00</b></div><div><small>Férias por gozar</small><b id="hfer">0</b></div></div>
 <div id="alslot"></div>
 <h2>Acessos rápidos</h2><div class="qa">
@@ -1230,7 +1283,8 @@ function buildInicio(){return `<p class="hi" id="hi"></p>
 <h2>Em curso e próximos</h2><ul class="ec" id="ec"></ul>`}
 function wireInicio(){
  $('#hedit').onclick=()=>{day=today();location.hash='ponto'};
- $('#hstamp').onclick=()=>{const t=today(),p=recs['p-'+t]||{},nx=SLOTS.find(([k])=>!p[k]);if(!nx)return;const d0=day;day=t;setSlot(nx[0],nowHM());day=d0;toast(nx[1]+' registada às '+nowHM()+'.')};
+ $('#hjc').onchange=e=>setJC(today(),e.target.checked);
+ $('#hstamp').onclick=()=>{const t=today(),p=recs['p-'+t]||{},nx=SLOTSD(t).find(([k])=>!p[k]);if(!nx)return;const d0=day;day=t;setSlot(nx[0],nowHM());day=d0;toast(nx[1]+' registada às '+nowHM()+'.')};
  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='mes'){location.hash='mes';return}if(q==='multi'){day=today();pendingAct='multi';location.hash='ponto';return}pendingNew=q;location.hash=q});
  $('#ec').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;pendingNew={v:b.dataset.v,id:b.dataset.id};location.hash=b.dataset.v}}
 function emCurso(){const t=today(),out=[];
@@ -1244,8 +1298,8 @@ function fillInicio(){const t=today(),p=recs['p-'+t]||{},C=cfg(),h=new Date().ge
  $('#hdia').textContent='Hoje, '+longDay(t);$('#hrest').textContent=restLabel(t);
  const ab=[];for(const[,r]of of('falta'))if(t>=r.inicio&&t<=(r.fim||r.inicio))ab.push('Falta: '+shortTipo(r.tipo));for(const[,r]of of('ferias'))if(t>=r.inicio&&t<=(r.fim||r.inicio))ab.push('Férias');
  $('#habs').textContent=ab.join(' · ');
- $('#htm').innerHTML=SLOTS.map(([k,l])=>`<div><small>${l}</small><b${p[k]?'':' class="e"'}>${p[k]||'--:--'}</b></div>`).join('');
- const nx=SLOTS.find(([k])=>!p[k]),b=$('#hstamp'),away=ab.length&&!SLOTS.some(([k])=>p[k]);b.style.display=away?'none':'';b.disabled=!nx;b.textContent=nx?'Registar '+nx[1].toLowerCase()+' agora':'Dia completo';
+ $('#hjc').checked=jcOf(t);$('#htm').classList.toggle('two',jcOf(t));$('#htm').innerHTML=SLOTSD(t).map(([k,l])=>`<div><small>${l}</small><b${p[k]?'':' class="e"'}>${p[k]||'--:--'}</b></div>`).join('');
+ const nx=SLOTSD(t).find(([k])=>!p[k]),b=$('#hstamp'),away=ab.length&&!SLOTS.some(([k])=>p[k]);b.style.display=away?'none':'';b.disabled=!nx;b.textContent=nx?'Registar '+nx[1].toLowerCase()+' agora':'Dia completo';
  $('#htday').textContent=fmtH(dayMins(p));{const[a,z]=weekOf(t);let w=0;eachDay(a,z,s=>w+=dayMins(recs['p-'+s]));$('#htweek').textContent=fmtH(w)}
  {const y=t.slice(0,4);let gz=0;of('ferias').forEach(([,r])=>eachDay(r.inicio,r.fim,d=>{if(d.startsWith(y)&&isWork(d)&&d<t)gz++}));$('#hfer').textContent=C.diasFerias-gz}
  const L=emCurso();$('#ec').innerHTML=L.length?L.map(([,c,ti,su,v,id])=>`<li><button type="button" data-v="${v}" data-id="${esc(id)}"><i style="background:${c}"></i><span><b>${esc(ti)}</b><small>${esc(su)}</small></span><span class="ch" aria-hidden="true">›</span></button></li>`).join(''):'<li class="empty">Nada agendado. As deslocações, férias, faltas e viaturas marcadas aparecem aqui.</li>'}
