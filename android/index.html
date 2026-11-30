@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="app-version" content="36">
+<meta name="app-version" content="41">
 <title>Resumo Mensal</title>
 <link rel="preload" href="fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
 <style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-800.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plexmono-600.woff) format("woff")}</style>
@@ -143,6 +143,13 @@ h2{font-size:19px;margin:18px 0 8px}
 .empty{padding:10px 0}details summary{min-height:40px}
 
 /* ---- Layout A: navegação inferior ---- */
+.yrow select{max-width:160px}.yrow .note:empty{display:none}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.chips span{font-size:13px;color:var(--mut)}.chips button{min-height:36px;padding:0 12px;border-radius:99px;font-size:14px;font-weight:600;background:var(--soft);border:1px solid var(--line)}
+
+.hxsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 6px}.hxsum div{background:var(--fld);border:1px solid var(--line);border-radius:8px;padding:8px}.hxsum small{display:block;font-size:12px;color:var(--mut)}.hxsum b{font:600 16px "IBM Plex Mono",monospace}.hxsum .ok{border-top:3px solid var(--c3)}.hxsum .warn{border-top:3px solid #c8231b}.hxwarn{color:#b3261e;font-weight:600;font-size:14px}
+.hxt{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.hxt th,.hxt td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.hxt th:nth-child(-n+2),.hxt td:nth-child(-n+2){text-align:left}.hxt tfoot td{font-weight:700}
+
 .sobre{background:var(--soft);border-radius:10px;padding:12px 14px;margin:8px 0}.sobre p{margin:0 0 8px;font-size:15px;line-height:1.5}.sobre p:last-child{margin:0}
 
 .ajtot{background:var(--card);color:var(--cink);border-radius:8px;padding:8px 12px}.ajtot span{font-size:13.5px;color:var(--mut)}.ajtot b{font:600 20px "IBM Plex Mono",monospace}.ajtot small{color:var(--mut);font-size:13px}
@@ -222,7 +229,7 @@ body.locked{overflow:hidden}body.locked .wrap,body.locked #nav{visibility:hidden
 
 <div id="alerts" hidden></div><main id="view"></main>
 </div>
-<nav id="nav" aria-label="Navegação principal"><div class="in"><a href="#inicio" data-g="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg>Início</a><a href="#ponto" data-g="ponto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Ponto</a><a href="#deslocacoes" data-g="reg" id="navreg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M8.5 11h7M8.5 15h5"/></svg>Registos</a><a href="#mes" data-g="mes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M10 13h5M10 16.5h5"/></svg>Folhas</a><a href="#dados" data-g="dados"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>Perfil</a></div></nav>
+<nav id="nav" aria-label="Navegação principal"><div class="in"><a href="#inicio" data-g="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5h4v5"/></svg>Início</a><a href="#dados" data-g="dados"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg>Perfil</a><a href="#ponto" data-g="ponto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Ponto</a><a href="#deslocacoes" data-g="reg" id="navreg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M8.5 11h7M8.5 15h5"/></svg>Registos</a><a href="#mes" data-g="mes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M10 13h5M10 16.5h5"/></svg>Folhas</a></div></nav>
 <div id="toast" role="status"><span id="tmsg"></span><button id="tundo" type="button">Anular</button></div>
 <script>
 {
@@ -385,11 +392,15 @@ const goalMins=(a,z)=>{const t=today();if(z>t)z=t;if(z<a)return 0;return cfg().h
 const offDays=(a,z)=>{const set=new Set();for(const[,r]of[...of('ferias'),...of('falta')])if(!r.horas)eachDay(r.inicio,r.fim,s=>{if(s>=a&&s<=z&&isWork(s))set.add(s)});return set.size};
 
 /* ---------- Listas: deslocações, ajudas, férias, faltas ---------- */
-const subRef=()=>{const v=cfg().subRef;return v==null||v===''?6.15:Number(v)||0};
-const ajPanel=()=>`<details class="ajcfg"><summary>Valores das ajudas de custo a que tem direito (€ por dia)</summary><form class="f" id="ajform"><div class="fld w"><div class="ajv">${[25,50,75,100].map(p=>`<label>${p}%<input id="aj${p}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>`).join('')}</div></div><div class="fld"><label for="ajSR">Subsídio de refeição (€ por dia) — descontado no boletim itinerário</label><input id="ajSR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="6,15"></div><div class="acts"><button class="pri" type="submit">Guardar valores</button></div></form></details>`;
-function wireAj(){const f=$('#ajform');if(!f)return;const A=cfg().ajVal||{};[25,50,75,100].forEach(p=>{$('#aj'+p).value=A[p]?A[p]:''});$('#ajSR').value=subRef().toFixed(2);if(!Object.values(A).some(Number))f.closest('details').open=true;
- f.onsubmit=e=>{e.preventDefault();save('cfg',{...cfg(),ajVal:Object.fromEntries([25,50,75,100].map(p=>[p,Number(String($('#aj'+p).value).replace(',','.'))||0])),subRef:String($('#ajSR').value).trim()===''?6.15:Number(String($('#ajSR').value).replace(',','.'))||0});f.closest('details').open=false;toast('Valores das ajudas guardados.')}}
-function buildList(v){const c=K[v];return `${v==='deslocacoes'||v==='ajudas'?ajPanel():''}<div class="bar"><div id="stats" class="note"></div><button class="pri" type="button" id="new">+ ${c.novo||'Nova'} ${esc(c.one)}</button></div>${genBar({deslocacoes:['desl'],ajudas:['boletim','boletimBranco'],ferias:['ferias'],faltas:['faltas'],viaturas:['req'],horas:['hextra','hextraBranco']}[v]||[])}<div id="formbox"></div><ul class="list" id="list"></ul>`}
+const subRef=y=>{const v=yv(y).subRef;return v==null||v===''?6.15:Number(v)||0};
+const ajPanel=()=>`<details class="ajcfg"><summary>Valores das ajudas de custo e do subsídio de refeição (€ por dia)</summary><form class="f" id="ajform"><div class="fld w yrow"><label for="ajY">Valores para o ano</label><select id="ajY"></select><p class="note" id="ajYn"></p></div><div class="fld w"><div class="ajv">${[25,50,75,100].map(p=>`<label>${p}%<input id="aj${p}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>`).join('')}</div></div><div class="fld"><label for="ajSR">Subsídio de refeição (€ por dia) — descontado no boletim itinerário</label><input id="ajSR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="6,15"></div><div class="acts"><button class="pri" type="submit">Guardar valores</button></div></form></details>`;
+const yOpts=sel=>{const now=+today().slice(0,4),ys=new Set([now-1,now,now+1,+curY(),...Object.keys(cfg().anos||{}).map(Number)]);return[...ys].sort().map(y=>`<option${y===+sel?' selected':''}>${y}</option>`).join('')};
+const yNote=y=>yHas(y)?'':`<b>${y} ainda não tem valores guardados</b>: estão preenchidos os do ano anterior. Confirme ou corrija e guarde.`;
+function wireAj(){const f=$('#ajform');if(!f)return;const sy=$('#ajY');let y=curY();sy.innerHTML=yOpts(y);
+ const load=()=>{y=sy.value;const V=yv(y),A=V.ajVal||{};[25,50,75,100].forEach(p=>{$('#aj'+p).value=A[p]?A[p]:''});$('#ajSR').value=subRef(y).toFixed(2);$('#ajYn').innerHTML=yNote(y)};
+ sy.onchange=load;load();if(!Object.values(yv(y).ajVal||{}).some(Number)||!yHas(y))f.closest('details').open=true;
+ f.onsubmit=e=>{e.preventDefault();saveYear(sy.value,{ajVal:Object.fromEntries([25,50,75,100].map(p=>[p,Number(String($('#aj'+p).value).replace(',','.'))||0])),subRef:String($('#ajSR').value).trim()===''?6.15:Number(String($('#ajSR').value).replace(',','.'))||0});$('#ajYn').innerHTML='';toast(`Valores de ${sy.value} guardados.`)}}
+function buildList(v){const c=K[v];return `${v==='deslocacoes'||v==='ajudas'?ajPanel():''}${v==='horas'?hxPanel():''}<div class="bar"><div id="stats" class="note"></div><button class="pri" type="button" id="new">+ ${c.novo||'Nova'} ${esc(c.one)}</button></div>${genBar({deslocacoes:['desl'],ajudas:['boletim','boletimBranco'],ferias:['ferias'],faltas:['faltas'],viaturas:['req'],horas:['hextra','hextraBranco']}[v]||[])}<div id="formbox"></div><ul class="list" id="list"></ul>`}
 function fieldHtml([k,l,t,req,opts],v){const id='f-'+k,r=req?' required':'';let inp;
  if(t==='select'){const flat=opts.flatMap(o=>o.g?o.o:[o]),one=o=>`<option${o===v?' selected':''}>${esc(o)}</option>`;
   inp=`<select id="${id}" name="${k}"${r}>${req?'':'<option value=""></option>'}${v&&!flat.includes(v)?one(v):''}${opts.map(o=>o.g?`<optgroup label="${esc(o.g)}">${o.o.map(one).join('')}</optgroup>`:one(o)).join('')}</select>`}
@@ -413,14 +424,19 @@ function distBox(f,isNew){const dest=$('#f-destino');if(!dest)return;const box=d
  $('#d-calc').onclick=()=>{const g=f.dataset.geo&&JSON.parse(f.dataset.geo),B=cfg().base;if(g&&g.destGeo===dest.value.trim()&&B){drawMap($('#fmap'),B,{lat:g.dLat,lon:g.dLon},g.rota)}else calc()};
  dest.addEventListener('change',()=>{const g=f.dataset.geo&&JSON.parse(f.dataset.geo);if(g&&g.destGeo===dest.value.trim())return;delete f.dataset.geo;out.innerHTML='<p class="note">A calcular a distância…</p>';km.hidden=true;box.querySelector('.map').hidden=true;if(cfg().base)calc()})}
 function formHelpers(v,isNew){const f=$('#frm');
- if(v==='ajudas'){const t=$('#f-tipo'),val=$('#f-valor'),fill=()=>{const m=/(\d+)%/.exec(t.value),r=m?ajRate(+m[1]):0;if(r&&(!val.value||val.dataset.auto==='1')){val.value=r.toFixed(2);val.dataset.auto='1'}};val.oninput=()=>{val.dataset.auto=''};t.onchange=fill;if(isNew)fill()}
+ if(v==='ajudas'){const t=$('#f-tipo'),val=$('#f-valor'),fill=()=>{const m=/(\d+)%/.exec(t.value),r=m?ajRate(+m[1],($('#f-data')||{}).value?$('#f-data').value.slice(0,4):undefined):0;if(r&&(!val.value||val.dataset.auto==='1')){val.value=r.toFixed(2);val.dataset.auto='1'}};val.oninput=()=>{val.dataset.auto=''};t.onchange=fill;if(isNew)fill()}
+ if(v==='deslocacoes'){const inp=$('#f-destino');if(inp){const cnt={};for(const[,r]of of('desl')){const d=String(r.destino||'').trim();if(d)cnt[d]=(cnt[d]||0)+1}
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(x=>x[0]);
+  if(top.length){const dl=document.createElement('datalist');dl.id='dl-destino';dl.innerHTML=top.slice(0,20).map(d=>`<option value="${esc(d)}">`).join('');f.appendChild(dl);inp.setAttribute('list','dl-destino');inp.setAttribute('autocomplete','off');
+   const ch=document.createElement('div');ch.className='chips';ch.setAttribute('aria-label','Locais mais usados');ch.innerHTML='<span>Mais usados:</span>'+top.slice(0,6).map(d=>`<button type="button" data-d="${esc(d)}">${esc(d)}</button>`).join('');inp.closest('.fld').appendChild(ch);
+   ch.onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;inp.value=b.dataset.d;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}}}}
  if(v==='deslocacoes')distBox(f,isNew);
  if(v==='deslocacoes'){const n=$('#f-nota');if(n){n.placeholder='Vão para o boletim itinerário. Uma linha por dia, ex.:\nC/ almoço e jantar, s/ dormida\nC/ almoço, s/ dormida';n.rows=3}}
  if(v==='deslocacoes'){const d=$('#f-data'),r=$('#f-dataReg'),n=$('#f-ajDias'),p=$('#f-ajPct'),va=$('#f-ajValor');
   const box=document.createElement('div');box.className='fld w ajtot';box.innerHTML='<span>Total das ajudas de custo</span><output id="f-ajTot" aria-live="polite"></output>';va.closest('.fld').after(box);
   if(!n.value){n.dataset.auto='1'}if(!va.value)va.dataset.auto='1';
   n.addEventListener('input',()=>{n.dataset.auto=n.value?'':'1'});va.addEventListener('input',()=>{va.dataset.auto=va.value?'':'1'});
-  const upd=()=>{const k=spanDays(d.value,r.value),pc=parseInt(p.value),rt=pc?ajRate(pc):0;
+  const upd=()=>{const k=spanDays(d.value,r.value),pc=parseInt(p.value),rt=pc?ajRate(pc,(d.value||'').slice(0,4)||undefined):0;
    if(n.dataset.auto==='1')n.value=pc&&k?k:'';if(va.dataset.auto==='1')va.value=pc&&rt?rt.toFixed(2):'';
    const nd=Number(n.value)||0,vv=Number(String(va.value).replace(',','.'))||0,o=$('#f-ajTot');
    o.innerHTML=!pc?'<small>Escolha a percentagem da ajuda de custo para calcular.</small>':!vv?`<small>Indique o valor por dia, ou defina os valores das ajudas no painel «Valores das ajudas de custo», no topo de Deslocações.</small>`:`<b>${eur(nd*vv)}</b> <small>(${nd} ${nd===1?'dia':'dias'} × ${eur(vv)} a ${pc}%)</small>`};
@@ -462,7 +478,7 @@ function fillList(v){const c=K[v],rows=of(c.kind).sort((a,b)=>String(b[1][c.date
  if(c.kind==='ferias'){const t=today();let gz=0,fut=0;rows.forEach(([,r])=>eachDay(r.inicio,r.fim,d=>{if(d.startsWith(y)&&isWork(d)){if(d<t)gz++;else fut++}}));const D=cfg().diasFerias,pm=D-gz-fut;
   st=`<div class="fstats"><div><small><label for="dfer">Direito em ${y}</label></small><input id="dfer" type="number" min="0" value="${D}"></div><div><small>Gozados</small><b>${gz}</b></div><div><small>Por gozar</small><b>${D-gz}</b></div></div><p class="note" style="margin:6px 0 0">${fut?`${fut} ${fut===1?'dia marcado':'dias marcados'} ainda por gozar`:'Nenhum dia marcado por gozar'}${pm>0?` · <b>${pm}</b> ${pm===1?'dia':'dias'} por marcar`:pm<0?` · <b style="color:var(--red)">${-pm} a mais do que o direito</b>`:''}.</p>`}
  if(c.kind==='viat'){const mm=rows.filter(([,r])=>String(r.data).startsWith(m));st=`Este mês: <b>${mm.length}</b> ${mm.length===1?'requisição':'requisições'} · <b>${mm.reduce((s,[,r])=>s+kmV(r),0).toLocaleString('pt-PT')} km</b>`}
- if(c.kind==='hextra'){const mm=rows.filter(([,r])=>String(r.data).startsWith(m)),t=mm.reduce((a,[,r])=>a+hxMins(r),0);st=`Este mês: <b>${mm.length}</b> ${mm.length===1?'dia':'dias'} · <b>${fmtH(t)}</b>`}
+ if(c.kind==='hextra'){fillHx();const mm=rows.filter(([,r])=>String(r.data).startsWith(m)),t=mm.reduce((a,[,r])=>a+hxMins(r),0);st=`Este mês: <b>${mm.length}</b> ${mm.length===1?'dia':'dias'} · <b>${fmtH(t)}</b>`}
  if(c.kind==='falta'){const p=rows.filter(([,r])=>r.just!=='Sim').length;st=`${rows.length} registadas`+(p?` · <b style="color:var(--red)">${p} sem justificação entregue</b>`:'')}
  const s=$('#stats');if(!s.contains(document.activeElement))s.innerHTML=st;
  const fd=$('#dfer');if(fd)fd.onchange=()=>{const n=Number(fd.value);if(n>=0)save('cfg',{...cfg(),diasFerias:n})};
@@ -728,15 +744,21 @@ function sheetRegisto(P,m){if(P.imgs.reg)return scanRegisto(P,m);const C=cfg(),[
 
 /* Deslocação em serviço */
 const PCTS=[25,50,75,100];
-const ajRate=p=>Number(((cfg().ajVal)||{})[p])||0;
-const ajCalc=r=>{const pc=parseInt(r.ajPct);if(!pc)return null;const n=Number(r.ajDias)||spanDays(r.data,r.dataReg),v=Number(r.ajValor)||ajRate(pc);return{pc,n,v,t:n*v}};
+/* Valores por ano: ajudas de custo, subsídio de refeição e dados das horas extra */
+const curY=()=>String((typeof month==='string'&&month)||today()).slice(0,4);
+function yv(y){y=String(y||curY());const C=cfg(),A=C.anos||{},ks=Object.keys(A).sort();
+ if(A[y])return A[y];const prev=ks.filter(k=>k<y).pop();if(prev)return A[prev];if(ks.length)return A[ks[0]];return{ajVal:C.ajVal||{},subRef:C.subRef,hx:C.hx||{}}}
+const yHas=y=>!!(cfg().anos||{})[String(y)];
+function saveYear(y,patch){const C=cfg(),A={...(C.anos||{})};A[String(y)]={...yv(y),...patch};save('cfg',{...C,anos:A})}
+const ajRate=(p,y)=>Number((yv(y).ajVal||{})[p])||0;
+const ajCalc=r=>{const pc=parseInt(r.ajPct);if(!pc)return null;const n=Number(r.ajDias)||spanDays(r.data,r.dataReg),v=Number(r.ajValor)||ajRate(pc,String(r.data).slice(0,4));return{pc,n,v,t:n*v}};
 const spanDays=(a,b)=>{if(!a)return 0;const n=Math.round((parseD(b&&b>=a?b:a)-parseD(a))/864e5)+1;return n>0?n:1};
 function deslRows(m){const desl=of('desl').map(([,r])=>r).filter(r=>String(r.data).startsWith(m)).sort((a,b)=>(a.data+(a.partida||'')).localeCompare(b.data+(b.partida||'')));
  const aj=of('ajuda').map(([,r])=>r).filter(r=>String(r.data).startsWith(m)&&/^Ajuda de custo (\d+)%/.test(r.tipo||'')),used=new Set();
  const rows=desl.map(d=>{const a={};PCTS.forEach(p=>a[p]={n:0,v:0});const pc=parseInt(d.ajPct);
-  aj.forEach((x,i)=>{if(!used.has(i)&&x.data>=d.data&&x.data<=(d.dataReg||d.data)){used.add(i);if(pc)return;const p=+x.tipo.match(/(\d+)%/)[1];if(a[p]){a[p].n++;a[p].v+=Number(x.valor)||ajRate(p)}}});
-  if(a[pc]){const nd=Number(d.ajDias)||spanDays(d.data,d.dataReg);a[pc].n+=nd;a[pc].v+=nd*(Number(d.ajValor)||ajRate(pc))}return{d,a}});
- aj.forEach((x,i)=>{if(used.has(i))return;const a={};PCTS.forEach(p=>a[p]={n:0,v:0});const p=+x.tipo.match(/(\d+)%/)[1];if(a[p]){a[p].n=1;a[p].v=Number(x.valor)||ajRate(p)}rows.push({d:{data:x.data,destino:x.local||'',motivo:''},a})});
+  aj.forEach((x,i)=>{if(!used.has(i)&&x.data>=d.data&&x.data<=(d.dataReg||d.data)){used.add(i);if(pc)return;const p=+x.tipo.match(/(\d+)%/)[1];if(a[p]){a[p].n++;a[p].v+=Number(x.valor)||ajRate(p,String(x.data).slice(0,4))}}});
+  if(a[pc]){const nd=Number(d.ajDias)||spanDays(d.data,d.dataReg);a[pc].n+=nd;a[pc].v+=nd*(Number(d.ajValor)||ajRate(pc,String(d.data).slice(0,4)))}return{d,a}});
+ aj.forEach((x,i)=>{if(used.has(i))return;const a={};PCTS.forEach(p=>a[p]={n:0,v:0});const p=+x.tipo.match(/(\d+)%/)[1];if(a[p]){a[p].n=1;a[p].v=Number(x.valor)||ajRate(p,String(x.data).slice(0,4))}rows.push({d:{data:x.data,destino:x.local||'',motivo:''},a})});
  return{rows,desl}}
 function sheetDesl(P,m){if(P.imgs.desl)return scanDesl(P,m);const{rows,desl}=deslRows(m);if(!rows.length)return false;const C=cfg(),first=desl.find(d=>d.categoria||d.servico)||{},cat=first.categoria||C.categoria||'',serv=first.servico||C.servico||'';
  const tr=new Set(desl.map(d=>({'Viatura da empresa':'Viatura do Estado','Viatura própria':'Outra','Transporte público':'Outra','Outro':'Outra'}[d.viatura]||d.viatura)).filter(Boolean));
@@ -826,6 +848,7 @@ function scanRegisto(P,m){const C=cfg(),[y,mm]=m.split('-').map(Number),n=new Da
  const X=[27.7,48.7,69.5,90.4,111.3,133.7],T=94.6,H=4.952;
  for(let i=1;i<=n;i++){const yy=T+(i-1)*H+3.55,s=m+'-'+pad(i),p=recs['p-'+s]||{};
   SLOTS.forEach(([k],j)=>{if(p[k])P.text(p[k],(X[j]+X[j+1])/2,yy,{size:9.5,align:'center'})});
+  if(!SLOTS.some(([k])=>p[k])&&(!isWork(s)||covering('falta',s)||covering('ferias',s))){const my=T+(i-1)*H+H/2;[0,1,2,3].forEach(j=>{const c=(X[j]+X[j+1])/2,h=(X[j+1]-X[j])*.28;P.line(c-h,my,c+h,my,.35)})}
   const d=restCell(s,p);if(d)P.fit(d,112.4,yy-.15,20.6,{size:7.5})}
  return true}
 function restCell(s,p){const fa=covering('falta',s),fe=covering('ferias',s);if(fa)return shortTipo(fa.tipo);if(fe)return 'Férias';if(SLOTS.some(([k])=>p[k]))return '';return holName(s)?'Feriado':''}
@@ -896,7 +919,7 @@ function sheetBoletim(P,m){if(!P.imgs.bol1||!P.imgs.bol2)return false;const rows
   if(pg===pages-1){const eu=v=>{const c=Math.round(v*100);return[String(Math.floor(c/100)),pad(c%100)]};let g=0;
    [[100,219.6],[75,229.8],[50,235.9],[25,247.8]].forEach(([p,yy])=>{const t=tot[p];if(!t.n)return;g+=t.v;P.text(String(t.n),16,yy-.6,{size:10.5,align:'center'});
     if(t.v){const[de,dc]=eu(t.v/t.n),[te,tc]=eu(t.v);P.text(de,162.3,yy,{size:10,align:'right'});P.text(dc,167,yy,{size:10,align:'center'});P.text(te,189.4,yy,{size:10,align:'right'});P.text(tc,194,yy,{size:10,align:'center'})}});
-   const nr=g?subRefDays(m):0,sr=subRef(),dedu=nr*sr;
+   const nr=g?subRefDays(m):0,sr=subRef(m.slice(0,4)),dedu=nr*sr;
    if(nr&&sr){const yy=257.7,[de,dc]=eu(sr),[te,tc]=eu(dedu);P.text(String(nr),16,yy-.6,{size:10.5,align:'center'});P.text(de,162.3,yy,{size:10,align:'right'});P.text(dc,167,yy,{size:10,align:'center'});P.text(te,189.4,yy,{size:10,align:'right'});P.text(tc,194,yy,{size:10,align:'center'})}
    if(g){const[te,tc]=eu(Math.max(0,g-dedu));P.text(te,189.4,270.6,{size:10.5,bold:1,align:'right'});P.text(tc,194,270.6,{size:10.5,bold:1,align:'center'})}}
   P.page();P.bg('bol2');
@@ -921,6 +944,35 @@ function sheetHextra(P,m,blank){if(!P.imgs.hx1||!P.imgs.hx2)return false;const r
  P.page();P.bg('hx2');
  if(!blank){P.fit(`${C.localidade||''}, ${+hoje.slice(8)} de ${MESES[+hoje.slice(5,7)-1]} de ${hoje.slice(0,4)}`,26,88.6,95,{size:11});P.fit(C.categoria,144,88.6,56,{size:11})}
  return true}
+/* Calculadora de horas extra (mesmas regras da tabela de cálculo FSBF) */
+const hxSpanX=(a,b)=>{const x=hxMin(a),y=hxMin(b);if(x==null||y==null)return 0;let d=y-x;if(d<0)d+=1440;return d};
+function hxCalc(m){const C=cfg(),H=yv(m.slice(0,4)).hx||{},venc=Number(H.venc)||0,hs=Number(H.hs)||Math.round((Number(C.horasDia)||7)*5),dia=Math.round(hs/5*60),lim=(Number(H.lim)>0?Number(H.lim):60)/100;
+ const base=venc&&hs?venc*12/(52*hs):0,R=[];let tot={a:0,b:0,c:0,v:0};
+ for(const r of hxRows(m)){const w=hxSpanX(r.i1,r.t1)+hxSpanX(r.i2,r.t2);if(!w)continue;const cd=hxCode(r),fds=cd!=='N';
+  let a=0,b=0,c=0;if(fds)c=w;else{const ex=w-dia;if(ex<=0){R.push({r,w,cd,a,b,c,v:0});continue}a=Math.min(ex,60);b=ex-a}
+  const v=base*(a/60*1.25+b/60*1.375+c/60*1.5);tot.a+=a;tot.b+=b;tot.c+=c;tot.v+=v;R.push({r,w,cd,a,b,c,v,saldo:venc*lim-tot.v})}
+ const limite=venc*lim,receber=Math.min(tot.v,limite),comp=(tot.a*1.25+tot.b*1.375+tot.c*1.5)/60;
+ return{venc,hs,dia,lim,base,R,tot,limite,receber,excede:tot.v>limite,resta:Math.max(0,limite-tot.v),hFds:base?Math.floor(Math.max(0,limite-tot.v)/(base*1.5)):0,comp,compDias:comp/(dia/60)}}
+const hm=m=>m?`${Math.floor(m/60)}h${pad(Math.round(m%60))}`:'—';
+const hxPanel=()=>`<details class="ajcfg hxcalc" id="hxcalc"><summary>Quanto vou receber? (estimativa das horas extra)</summary>
+<form class="f" id="hxform"><div class="fld w yrow"><label for="hxY">Valores para o ano</label><select id="hxY"></select><p class="note" id="hxYn"></p></div><div class="fld"><label for="hx-venc">Vencimento base mensal (€)</label><input id="hx-venc" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 934,99"></div>
+<div class="fld"><label for="hx-hs">Horas de trabalho semanais</label><input id="hx-hs" type="number" min="1" step="0.5" inputmode="decimal"></div>
+<div class="fld"><label for="hx-lim">Limite do pagamento (% do vencimento)</label><input id="hx-lim" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="60"></div>
+<div class="acts"><button class="pri" type="submit">Guardar e calcular</button></div></form><div id="hxres"></div>
+<p class="note">Regras da tabela de cálculo FSBF: em dia útil contam as horas além das ${'${dia}'} do dia (1.ª hora a 125%, restantes a 137,5%); sábados, domingos e feriados a 150%. Valor da hora = vencimento × 12 ÷ (52 × horas semanais). É uma estimativa: o valor final é sempre o processado pelos serviços.</p></details>`.replace("${'${dia}'}","7 horas");
+function wireHx(){const f=$('#hxform');if(!f)return;const C=cfg(),sy=$('#hxY');sy.innerHTML=yOpts(curY());
+ const load=()=>{const y=sy.value,H=yv(y).hx||{};$('#hx-venc').value=H.venc||'';$('#hx-hs').value=H.hs||Math.round((Number(C.horasDia)||7)*5);$('#hx-lim').value=H.lim||60;$('#hxYn').innerHTML=H.venc?yNote(y):''};
+ sy.onchange=load;load();f.closest('details').open=true;
+ f.onsubmit=e=>{e.preventDefault();const num=x=>Number(String(x).replace(',','.'))||0;saveYear(sy.value,{hx:{venc:num($('#hx-venc').value),hs:num($('#hx-hs').value),lim:num($('#hx-lim').value)||60}});$('#hxYn').innerHTML='';toast(`Valores de ${sy.value} guardados.`)}}
+function fillHx(){const box=$('#hxres');if(!box)return;const X=hxCalc(month);let h='';
+ if(!X.venc)h='<p class="note">Indique o vencimento base mensal para ver quanto vai receber.</p>';
+ else if(!X.R.length)h=`<p class="note">Ainda não há horas extra registadas em ${monthName(month)}.</p>`;
+ else{h=`<div class="hxsum"><div><small>Valor das horas extra</small><b>${eur(X.tot.v)}</b></div><div><small>Limite (${Math.round(X.lim*100)}%)</small><b>${eur(X.limite)}</b></div><div class="${X.excede?'warn':'ok'}"><small>A receber</small><b>${eur(X.receber)}</b></div></div>
+  ${X.excede?`<p class="hxwarn">Passou o limite de ${Math.round(X.lim*100)}% do vencimento: recebe ${eur(X.limite)} e ficam ${eur(X.tot.v-X.limite)} por pagar.</p>`:`<p class="note">Ainda cabem <b>${eur(X.resta)}</b> no limite, cerca de <b>${X.hFds} h</b> ao fim de semana ou feriado.</p>`}
+  <div class="scroll"><table class="hxt"><thead><tr><th>Dia</th><th>Tipo</th><th>Trab.</th><th>125%</th><th>137,5%</th><th>150%</th><th>Valor</th></tr></thead><tbody>${X.R.map(o=>`<tr><td>${+o.r.data.slice(8)}</td><td>${o.cd}</td><td>${hm(o.w)}</td><td>${hm(o.a)}</td><td>${hm(o.b)}</td><td>${hm(o.c)}</td><td>${o.v?eur(o.v):'—'}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td colspan="3">Total</td><td>${hm(X.tot.a)}</td><td>${hm(X.tot.b)}</td><td>${hm(X.tot.c)}</td><td>${eur(X.tot.v)}</td></tr></tfoot></table></div>
+  <p class="note">Valor da hora: ${eur(X.base)}. Se preferir compensar em tempo: ${(Math.round(X.comp*100)/100).toLocaleString('pt-PT')} h, cerca de ${(Math.round(X.compDias*10)/10).toLocaleString('pt-PT')} dias de ${X.dia/60} h.</p>`}
+ if(box.innerHTML!==h)box.innerHTML=h}
 async function useForms(P,names){let ok=true;for(const[k,n]of names){const f=await formImg(n);if(f)P.imgs[k]=f;else ok=false}return ok}
 const GEN={req:['Requisição de veículo','requisicao-veiculo',sheetReqs],registo:['Registo mensal de assiduidade','registo-mensal',(P,m)=>sheetRegisto(P,m)],desl:['Deslocação em serviço','deslocacao-servico',sheetDesl],faltas:['Justificação de ausência','justificacao-ausencia',(P,m)=>sheetAus(P,m,['falta'])],ferias:['Justificação de ausência (férias)','justificacao-ferias',(P,m)=>sheetAus(P,m,['ferias'])],viat:['Requisições de viaturas','requisicoes-viaturas',sheetViat],boletim:['Boletim itinerário','boletim-itinerario',sheetBoletim],hextra:['Horas extraordinárias','horas-extraordinarias',(P,m)=>sheetHextra(P,m)],hextraBranco:['Horas extraordinárias em branco','horas-extraordinarias-em-branco',(P,m)=>sheetHextra(P,m,true)],boletimBranco:['Boletim itinerário em branco','boletim-itinerario-em-branco',P=>{if(!P.imgs.bol1||!P.imgs.bol2)return false;P.page();P.bg('bol1');P.page();P.bg('bol2');return true}],tudo:['Todas as folhas','folhas',null]};
 async function genSeparate(m){const files=[],one=async(name,need,fn)=>{const P=PDF();await useForms(P,need);if(!Object.keys(P.imgs).length)P.img=await logoImg();if(fn(P)!==false)files.push(new File([P.out()],name,{type:'application/pdf'}))};
@@ -1050,7 +1102,7 @@ function wireLock(){
 const APP_VER=+((document.querySelector('meta[name=app-version]')||{}).content||0);
 const fmtV=v=>Math.floor(v/10)+'.'+v%10;
 const canUpd=()=>!!(NATIVE&&typeof NATIVE.checkUpdate==='function');
-function fillVer(){const el=$('#ver-st');if(!el)return;let t=`Versão ${fmtV(APP_VER)}.`;
+function fillVer(){const el=$('#ver-st');if(!el)return;{const pv=$('#priv');if(pv&&store&&store!==local&&!pv.dataset.c){pv.dataset.c=1;pv.innerHTML='🔒 <b>Onde ficam os seus dados.</b> Nesta versão, aberta no Claude, os registos ficam guardados na sua conta Claude e só você os vê. Não são partilhados com o ICNF nem com o autor da app. Para calcular distâncias, só o nome do destino é enviado ao serviço de mapas (OpenStreetMap).'}}let t=`Versão ${fmtV(APP_VER)}.`;
  if(canUpd()){const lc=Number(NATIVE.lastUpdateCheck&&NATIVE.lastUpdateCheck())||0;t+=` Atualiza-se sozinha quando abre a app com internet${lc?' (última verificação: '+new Date(lc).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})+')':''}.`}
  else if(window.PWA)t+=' Atualiza-se sozinha quando abre a app com internet.';
  el.textContent=t;$('#ver-chk').hidden=!canUpd()}
@@ -1256,19 +1308,21 @@ function drawAlerts(){const box=$('#alslot')||$('#alerts'),N=ncfg(),C=cfg(),cv=(
  {const tc=N.mes.on&&toClose();if(tc)html.push(`<div class="alert"><p><b>${capF(monthName(tc))} por fechar</b><br>Verifique os registos e imprima as folhas para assinar.</p><div class="acts"><button type="button" class="pri" data-close="${tc}">Fechar o mês</button></div></div>`)}
  if(N.faltas.on)faltaWait().filter(([,r])=>daysTo(r.inicio)<=-N.faltas.dias).forEach(([id,r])=>html.push(`<div class="alert"><p><b>Justificação por entregar</b><br>A falta de ${fmtD(r.inicio)} (${esc(shortTipo(r.tipo))}) aguarda documento há ${-daysTo(r.inicio)} dias.</p><div class="acts"><button type="button" class="pri" data-go="faltas">Ver faltas</button></div></div>`));
  if(N.ferias.on)ferPend().filter(([,r])=>daysTo(r.inicio)<=N.ferias.dias).forEach(([id,r])=>{const n=daysTo(r.inicio);html.push(`<div class="alert" data-id="${esc(id)}"><p><b>Férias ${n===1?'amanhã':'daqui a '+n+' dias'} (${fmtD(r.inicio)}${r.fim&&r.fim!==r.inicio?' a '+fmtD(r.fim):''})</b><br>Envie a justificação de ausência para ativar as férias.</p><div class="acts"><button type="button" class="pri" data-a="gen">Gerar documento</button><button type="button" data-a="ok">Já enviei</button></div></div>`)});
+ {const y=today().slice(0,4),A=cfg().anos||{};if(!A[y]&&Object.keys(A).some(k=>k<y))html.push(`<div class="alert"><p><b>Ano novo: confirme os valores de ${y}</b><br>Subsídio de refeição, ajudas de custo e vencimento podem ter mudado. Estão preenchidos os de ${Object.keys(A).filter(k=>k<y).sort().pop()}: confirme ou corrija.</p><div class="acts"><button type="button" class="pri" data-yr="deslocacoes">Ajudas e subsídio</button><button type="button" data-yr="horas">Vencimento (horas extra)</button></div></div>`)}
  if(store===local&&!hasAuto()&&Object.keys(recs).length>5){const t=+lsg('lastExport')||0,n=t?Math.floor((Date.now()-t)/864e5):null;if(n==null||n>=30)html.push(`<div class="alert"><p><b>Cópia de segurança</b><br>${n==null?'Ainda não guardou nenhuma cópia dos seus dados.':'A última cópia foi há '+n+' dias.'} Guarde-a no iCloud Drive ou na Drive.</p><div class="acts"><button type="button" class="pri" data-bk="1">Fazer cópia agora</button></div></div>`)}
- box.innerHTML=html.join('');{const bk=box.querySelector('[data-bk]');if(bk)bk.onclick=exportCopy;const cl=box.querySelector('[data-close]');if(cl)cl.onclick=()=>{month=cl.dataset.close;fzStep=1;location.hash='fechar'}}{const d=document.querySelector('#nav a[data-g=inicio]');let dt=d.querySelector('.dot');if(html.length&&!dt){dt=document.createElement('span');dt.className='dot';dt.innerHTML='<span class="vh">, há avisos</span>';d.appendChild(dt)}else if(!html.length&&dt)dt.remove()}
+ box.innerHTML=html.join('');{const bk=box.querySelector('[data-bk]');if(bk)bk.onclick=exportCopy;box.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{month=today().slice(0,7);location.hash=b.dataset.yr;setTimeout(()=>{const d=document.querySelector(b.dataset.yr==='horas'?'#hxcalc':'.ajcfg');if(d){d.open=true;d.scrollIntoView({block:'start'})}},250)});const cl=box.querySelector('[data-close]');if(cl)cl.onclick=()=>{month=cl.dataset.close;fzStep=1;location.hash='fechar'}}{const d=document.querySelector('#nav a[data-g=inicio]');let dt=d.querySelector('.dot');if(html.length&&!dt){dt=document.createElement('span');dt.className='dot';dt.innerHTML='<span class="vh">, há avisos</span>';d.appendChild(dt)}else if(!html.length&&dt)dt.remove()}
  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
  box.querySelectorAll('.alert[data-id]').forEach(el=>{const id=el.dataset.id;el.querySelector('[data-a=ok]').onclick=()=>{const r=recs[id];if(r)save(id,{...r,docEnv:'Sim'});toast('Marcado como enviado.')};
   el.querySelector('[data-a=gen]').onclick=async()=>{const r=recs[id];if(!r)return;const P=PDF();await useForms(P,[['just','justificacao']]);if(!P.imgs.just)P.img=await logoImg();sheetJust(P,r,true);await saveOut(P.out(),`justificacao-ferias-${r.inicio}.pdf`,'Documento pronto.')}})}
+function migAnos(){const C=cfg();if(C.anos||!store)return;if(!(C.ajVal&&Object.values(C.ajVal).some(Number))&&C.subRef==null&&!(C.hx&&C.hx.venc))return;save('cfg',{...C,anos:{[today().slice(0,4)]:{ajVal:C.ajVal||{},subRef:C.subRef,hx:C.hx||{}}}})}
 function fixBase(){const C=cfg(),B=C.base,q=C.localidade||(B&&B.nome);if(!store||!q||(B&&B.v===2))return;GEO.find(q).then(g=>{if(g)save('cfg',{...cfg(),base:{nome:q,lat:g.lat,lon:g.lon,morada:g.nome,v:2}})}).catch(()=>{})}
 let fixedBase=false;
-function fill(){HC={};if(!fixedBase&&store){fixedBase=true;setTimeout(fixBase,2000)}if(store&&recs.cfg&&!recs.cfg.tema3&&(recs.cfg.cor||recs.cfg.tema2))save('cfg',{...recs.cfg,cor:'',tema:'',tema2:1,tema3:1});brand();syncReminders();const v=cur(),g=grpOf(v);
+function fill(){HC={};if(!fixedBase&&store){fixedBase=true;setTimeout(fixBase,2000);setTimeout(migAnos,300)}if(store&&recs.cfg&&!recs.cfg.tema3&&(recs.cfg.cor||recs.cfg.tema2))save('cfg',{...recs.cfg,cor:'',tema:'',tema2:1,tema3:1});brand();syncReminders();const v=cur(),g=grpOf(v);
   if(built!==v){built=v;closeForm();if(isReg(v)){try{localStorage.setItem('regSub',v)}catch(e){}$('#navreg').setAttribute('href','#'+v)}
-  $('#view').className='v-'+v;$('#view').innerHTML=v==='inicio'?buildInicio():v==='dados'||v==='definicoes'?buildDados()+setHtml()+`<h2>Sobre a app</h2><div class="sobre"><p>Esta app <b>não é uma aplicação oficial do ICNF</b>. Foi criada para ajudar os trabalhadores a organizar os seus registos e a preparar a documentação a entregar todos os meses. As folhas seguem os modelos em uso, mas confirme sempre os dados antes de as assinar e entregar.</p><p>🌳 <b>Poupe papel.</b> Imprima apenas o que tiver mesmo de entregar em papel e guarde ou partilhe o resto em formato digital. Cada folha que não se imprime também ajuda a conservar a natureza.</p><p class="note">Esta app foi pensada por T. Baptista com recurso à inteligência artificial.</p></div><p class="note" id="ver-st"></p><div class="bar" style="justify-content:flex-start;margin-top:0"><button type="button" id="ver-chk" hidden>Procurar atualizações</button></div></div>`:v==='ponto'?buildPonto():v==='mes'?buildMes():v==='fechar'?buildFechar():subnav(v)+buildList(v);
+  $('#view').className='v-'+v;$('#view').innerHTML=v==='inicio'?buildInicio():v==='dados'||v==='definicoes'?buildDados()+setHtml()+`<h2>Sobre a app</h2><div class="sobre"><p>Esta app <b>não é uma aplicação oficial do ICNF</b>. Foi criada para ajudar os trabalhadores a organizar os seus registos e a preparar a documentação a entregar todos os meses. As folhas seguem os modelos em uso, mas confirme sempre os dados antes de as assinar e entregar.</p><p>🌳 <b>Poupe papel.</b> Imprima apenas o que tiver mesmo de entregar em papel e guarde ou partilhe o resto em formato digital. Cada folha que não se imprime também ajuda a conservar a natureza.</p><p id="priv">🔒 <b>Os seus dados ficam só no seu dispositivo.</b> Os registos, os anexos e os valores que introduz não são partilhados com ninguém — nem com o ICNF, nem com o autor da app. Só saem do aparelho por escolha sua: quando gera, guarda ou partilha uma folha ou uma cópia de segurança, e na cópia automática do Android, que vai para a sua própria conta Google. Para calcular distâncias, só o nome do destino é enviado ao serviço de mapas (OpenStreetMap). Faça cópias de segurança com regularidade.</p><p>🧪 <b>Versão em fase de teste.</b> A app ainda está a ser testada. Os valores calculados, em especial os das horas extra, são uma estimativa e podem conter erros: confirme-os sempre com os serviços antes de os considerar definitivos.</p><p class="note">Esta app foi pensada por T. Baptista com recurso à inteligência artificial.</p></div><p class="note" id="ver-st"></p><div class="bar" style="justify-content:flex-start;margin-top:0"><button type="button" id="ver-chk" hidden>Procurar atualizações</button></div></div>`:v==='ponto'?buildPonto():v==='mes'?buildMes():v==='fechar'?buildFechar():subnav(v)+buildList(v);
   $('#hdr').classList.toggle('slim',v!=='inicio');$('#hdr h1').textContent=v==='fechar'?'Fechar o mês':v==='definicoes'?'Definições':TITLE[g];$('#gear').toggleAttribute('aria-current',v==='definicoes');document.title=v==='inicio'?'Resumo Mensal':TITLE[g]+' · Resumo Mensal';
   if(v!=='inicio')scrollTo(0,0);if(isReg(v))subnavGo();
-  if(v==='inicio')wireInicio();else if(v==='dados'||v==='definicoes'){wireDados();wireSet();wireLock();$('#ver-chk').onclick=()=>{toast('A procurar atualizações…');NATIVE.checkUpdate()}}else if(v==='ponto')wirePonto();else if(v==='mes')wireMes();else if(v==='fechar')wireFechar();else{$('#new').onclick=()=>openForm(v);if(v==='deslocacoes'||v==='ajudas')wireAj()}
+  if(v==='inicio')wireInicio();else if(v==='dados'||v==='definicoes'){wireDados();wireSet();wireLock();$('#ver-chk').onclick=()=>{toast('A procurar atualizações…');NATIVE.checkUpdate()}}else if(v==='ponto')wirePonto();else if(v==='mes')wireMes();else if(v==='fechar')wireFechar();else{$('#new').onclick=()=>openForm(v);if(v==='deslocacoes'||v==='ajudas')wireAj();if(v==='horas')wireHx()}
   document.querySelectorAll('[data-gen]').forEach(b=>b.onclick=()=>gen(b.dataset.gen));
   {const gs=$('#gsep');if(gs)gs.onclick=async()=>{if(genBusy)return;genBusy=true;gs.disabled=true;try{await deliverMany(await genSeparate(month))}finally{genBusy=false;gs.disabled=false}}}
   document.querySelectorAll('details.prev').forEach(d=>{d.addEventListener('toggle',()=>{try{localStorage.setItem('pvFechada',d.open?'0':'1')}catch(e){}if(d.open)renderPreview(d)});
