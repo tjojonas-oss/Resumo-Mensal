@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#236589">
 <script>window.PWA=true</script>
 
-<meta name="app-version" content="41">
+<meta name="app-version" content="44">
 <title>Resumo Mensal</title>
 <link rel="preload" href="fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
 <style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-800.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plexmono-600.woff) format("woff")}</style>
@@ -153,6 +153,11 @@ h2{font-size:19px;margin:18px 0 8px}
 .empty{padding:10px 0}details summary{min-height:40px}
 
 /* ---- Layout A: navegação inferior ---- */
+.fixt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--mut)}.fixt button{min-height:36px;padding:0 10px}
+
+.pgrp{display:block;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--fld)}.pgrp:not([open]){padding-bottom:0}.pgrp>summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}.pgin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:12px}.pgin .w{grid-column:1/-1}@media(max-width:520px){.pgin{grid-template-columns:1fr}}
+#pchips{margin:12px 0 0}#pchips button[aria-pressed]{background:var(--pri);color:var(--pon);border-color:var(--pri)}
+
 .yrow select{max-width:160px}.yrow .note:empty{display:none}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.chips span{font-size:13px;color:var(--mut)}.chips button{min-height:36px;padding:0 12px;border-radius:99px;font-size:14px;font-weight:600;background:var(--soft);border:1px solid var(--line)}
@@ -345,6 +350,7 @@ ${SLOTS.map(([k,l])=>`<div class="slot" data-k="${k}"><span>${l}</span><input ty
 <button class="stamp" id="stamp" type="button"></button></section>
 <div class="tot t3"><div><small>Neste dia</small><b id="tday">0h00</b></div><div><small>Esta semana</small><b id="tweek">0h00</b></div><div><small>Saldo até hoje</small><b id="tbal">0h00</b></div></div>
 <div class="fld w" style="margin-top:14px"><label for="dnote">Observações do dia</label><textarea id="dnote" rows="2" placeholder="Ex.: baixa médica, teletrabalho, formação…"></textarea></div>
+<div class="chips" id="pchips" hidden></div>
 <div class="bar"><button type="button" id="hab"></button><button type="button" id="absbtn">Marcar ausência</button><button type="button" class="pri" id="multi">Preencher vários dias</button></div>
 ${genBar(['registo'])}<form class="f" id="mform" hidden>
 <div class="fld"><label for="m-de">De *</label><input type="date" id="m-de" required></div>
@@ -363,6 +369,7 @@ function wirePonto(){
  SLOTS.forEach(([k])=>$('#t-'+k).onchange=e=>setSlot(k,e.target.value));
  $('#absbtn').onclick=()=>{pendingNew='faltas';location.hash='faltas'};
  $('#dnote').onchange=e=>setSlot('nota',e.target.value.trim());
+ $('#pchips').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const[e1,s1,e2,s2]=b.dataset.h.split(','),old=recs['p-'+day];save('p-'+day,{kind:'ponto',data:day,...(old||{}),e1,s1,e2,s2});toast('Dia preenchido: '+b.textContent,()=>old?save('p-'+day,old):del('p-'+day))};
  $('#hab').onclick=()=>{const p={kind:'ponto',data:day,...(recs['p-'+day]||{}),...HAB()};save('p-'+day,p);toast('Dia preenchido com o horário habitual.')};
  const mf=$('#mform'),mi=k=>$('#m-'+k);
  $('#multi').onclick=()=>{if(!mf.hidden){mf.hidden=true;return}const src=recs['p-'+day],base=src&&SLOTS.every(([k])=>src[k])?src:HAB();mi('de').value=day;mi('ate').value=day;SLOTS.forEach(([k])=>mi(k).value=base[k]||'');mf.hidden=false;prev();mi('de').focus()};
@@ -377,8 +384,11 @@ function wirePonto(){
  $('#stamp').onclick=()=>{const p=recs['p-'+day]||{};const nx=SLOTS.find(([k])=>!p[k]);if(nx){setSlot(nx[0],nowHM());toast(nx[1]+' registada às '+nowHM()+'.')}};
 }
 function setSlot(k,v){const id='p-'+day,p={kind:'ponto',data:day,...(recs[id]||{})};if((p[k]||'')===v)return;p[k]=v;if(!SLOTS.some(([s])=>p[s])&&!p.nota)return del(id);save(id,p)}
+function topHorarios(){const c={};for(const[k,r]of Object.entries(recs)){if(!k.startsWith('p-')||!r||!r.e1||!r.s2)continue;const key=[r.e1,r.s1||'',r.e2||'',r.s2].join(',');c[key]=(c[key]||0)+1}
+ return Object.entries(c).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 function fillPonto(){
  const p=recs['p-'+day]||{},isToday=day===today();
+ {const pc=$('#pchips');if(pc){const T=topHorarios(),cur=[p.e1||'',p.s1||'',p.e2||'',p.s2||''].join(',');const h=T.length?'<span>Mais usados:</span>'+T.map(k=>{const[a,b,c,d]=k.split(',');return `<button type="button" data-h="${k}"${k===cur?' aria-pressed="true"':''}>${b&&c?`${a}–${b} · ${c}–${d}`:`${a}–${d}`}</button>`}).join(''):'';if(pc.innerHTML!==h)pc.innerHTML=h;pc.hidden=!T.length}}
  $('#dlabel').textContent=(isToday?'Hoje, ':'')+longDay(day);$('#drest').textContent=restLabel(day);
  if(document.activeElement!==$('#dpick'))$('#dpick').value=day;
  let last=null;SLOTS.forEach(([k])=>{const i=$('#t-'+k);if(document.activeElement!==i)i.value=p[k]||'';if(p[k])last=k});
@@ -435,6 +445,7 @@ function distBox(f,isNew){const dest=$('#f-destino');if(!dest)return;const box=d
  dest.addEventListener('change',()=>{const g=f.dataset.geo&&JSON.parse(f.dataset.geo);if(g&&g.destGeo===dest.value.trim())return;delete f.dataset.geo;out.innerHTML='<p class="note">A calcular a distância…</p>';km.hidden=true;box.querySelector('.map').hidden=true;if(cfg().base)calc()})}
 function formHelpers(v,isNew){const f=$('#frm');
  if(v==='ajudas'){const t=$('#f-tipo'),val=$('#f-valor'),fill=()=>{const m=/(\d+)%/.exec(t.value),r=m?ajRate(+m[1],($('#f-data')||{}).value?$('#f-data').value.slice(0,4):undefined):0;if(r&&(!val.value||val.dataset.auto==='1')){val.value=r.toFixed(2);val.dataset.auto='1'}};val.oninput=()=>{val.dataset.auto=''};t.onchange=fill;if(isNew)fill()}
+ if(v==='viaturas'){const u=$('#f-unidade');if(u&&!$('#dl-serv2')){const dl=document.createElement('datalist');dl.id='dl-serv2';dl.innerHTML=SERVICOS.map(o=>`<option value="${esc(o)}">`).join('');f.appendChild(dl);u.setAttribute('list','dl-serv2');u.setAttribute('autocomplete','off')}}
  if(v==='deslocacoes'){const inp=$('#f-destino');if(inp){const cnt={};for(const[,r]of of('desl')){const d=String(r.destino||'').trim();if(d)cnt[d]=(cnt[d]||0)+1}
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(x=>x[0]);
   if(top.length){const dl=document.createElement('datalist');dl.id='dl-destino';dl.innerHTML=top.slice(0,20).map(d=>`<option value="${esc(d)}">`).join('');f.appendChild(dl);inp.setAttribute('list','dl-destino');inp.setAttribute('autocomplete','off');
@@ -492,8 +503,9 @@ function fillList(v){const c=K[v],rows=of(c.kind).sort((a,b)=>String(b[1][c.date
  if(c.kind==='falta'){const p=rows.filter(([,r])=>r.just!=='Sim').length;st=`${rows.length} registadas`+(p?` · <b style="color:var(--red)">${p} sem justificação entregue</b>`:'')}
  const s=$('#stats');if(!s.contains(document.activeElement))s.innerHTML=st;
  const fd=$('#dfer');if(fd)fd.onchange=()=>{const n=Number(fd.value);if(n>=0)save('cfg',{...cfg(),diasFerias:n})};
- $('#list').innerHTML=rows.length?rows.map(([id,r])=>{const[a,b,cc]=ITEM[c.kind](r);return `<li><span class="d">${esc(a)}</span><span class="t">${b}</span><span class="s">${cc}${axHtml(r)}</span><span class="r">${c.kind==='desl'?`<button class="ghost" data-rep="${esc(id)}">Repetir</button>${r.dLat!=null?`<button class="ghost" data-map="${esc(id)}">Mapa</button>`:''}`:''}${c.kind==='viat'?`<button class="ghost" data-rq="${esc(id)}">Folha de requisição</button><button class="ghost" data-mk="${esc(id)}">Criar deslocação</button>`:''}<button class="ghost" data-e="${esc(id)}">Editar</button><button class="ghost" data-x="${esc(id)}">Apagar</button></span></li>`}).join(''):`<li class="empty" style="display:block">Ainda não há registos. Toque em “+ ${c.novo||'Nova'} ${esc(c.one)}” para começar.</li>`;
+ $('#list').innerHTML=rows.length?rows.map(([id,r])=>{const[a,b,cc]=ITEM[c.kind](r);return `<li><span class="d">${esc(a)}</span><span class="t">${b}</span><span class="s">${cc}${axHtml(r)}${c.kind==='falta'&&r.tipo===TAMB?`<span class="fixt">Foi uma autodeclaração ou baixa? <button type="button" class="ghost" data-fix="Autodeclaração de doença" data-fid="${esc(id)}">Autodeclaração</button><button type="button" class="ghost" data-fix="Baixa médica" data-fid="${esc(id)}">Baixa médica</button></span>`:''}</span><span class="r">${c.kind==='desl'?`<button class="ghost" data-rep="${esc(id)}">Repetir</button>${r.dLat!=null?`<button class="ghost" data-map="${esc(id)}">Mapa</button>`:''}`:''}${c.kind==='viat'?`<button class="ghost" data-rq="${esc(id)}">Folha de requisição</button><button class="ghost" data-mk="${esc(id)}">Criar deslocação</button>`:''}<button class="ghost" data-e="${esc(id)}">Editar</button><button class="ghost" data-x="${esc(id)}">Apagar</button></span></li>`}).join(''):`<li class="empty" style="display:block">Ainda não há registos. Toque em “+ ${c.novo||'Nova'} ${esc(c.one)}” para começar.</li>`;
  $('#list').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(v,b.dataset.e));
+ $('#list').querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const id=b.dataset.fid,old=recs[id];if(!old)return;save(id,{...old,tipo:b.dataset.fix});toast(`Corrigido para «${b.dataset.fix}». Na justificação continua assinalado o tratamento ambulatório.`,()=>save(id,old))});
  $('#list').querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>openRepeat(b.dataset.rep));
  $('#list').querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>{const r=recs[b.dataset.map],B=cfg().base,li=b.closest('li');let m=li.querySelector('.map');if(m){m.remove();return}if(!r||!B){toast('Defina o local de trabalho no Perfil.');return}m=document.createElement('div');m.className='map';li.appendChild(m);drawMap(m,B,{lat:r.dLat,lon:r.dLon},r.rota)});
  $('#list').querySelectorAll('[data-rq]').forEach(b=>b.onclick=async()=>{const r=recs[b.dataset.rq];if(!r)return;const P=PDF();await useForms(P,[['req','requisicao']]);if(!sheetReqs(P,'',r)){toast('Não foi possível carregar a folha de requisição.');return}await saveOut(P.out(),`requisicao-veiculo-${r.numReq||r.data}.pdf`,'Folha pronta.')});
@@ -524,19 +536,19 @@ function buildDados(){return `<div class="pg-dados"><h2>Os meus dados</h2><p cla
 <div class="fld"><label for="p-num">Número</label><input id="p-num" inputmode="numeric"></div>
 <div class="fld w"><label for="p-serv">Serviço / unidade de afetação (folhas de deslocação, ausência e registo mensal)</label><select id="p-serv"><option value=""></option>${SERVICOS.map(o=>`<option>${o}</option>`).join('')}</select></div>
 <div class="fld w"><label for="p-base">Localidade / local de trabalho (assinatura das folhas e medição das deslocações)</label><div class="row2"><input id="p-base" placeholder="Ex.: Portalegre"><button type="button" id="p-base-go">Localizar</button></div><p class="note" id="p-base-res"></p></div>
-<fieldset class="grp w"><legend>Requisição de viaturas</legend>
+<details class="grp w pgrp"><summary>Requisição de viaturas</summary><div class="pgin">
 <div class="fld w"><label for="p-dir">Dirigente competente para autorizar</label><input id="p-dir"></div>
-<div class="fld w"><label for="p-uo">Unidade orgânica</label><input id="p-uo" placeholder="Ex.: DPGAPF - Alentejo"></div>
+<div class="fld w"><label for="p-uo">Unidade orgânica</label><input id="p-uo" list="dl-serv" autocomplete="off" placeholder="Escolha da lista ou escreva outra designação"><datalist id="dl-serv">${SERVICOS.map(o=>`<option value="${o}">`).join('')}</datalist></div>
 <div class="fld w"><h3 class="sub">Carta de condução</h3></div>
 <div class="fld"><label for="p-cnum">Número da carta de condução</label><input id="p-cnum" autocomplete="off"></div>
 <div class="fld"><label for="p-cval">Validade</label><input id="p-cval" type="date"></div>
 <div class="fld w"><label>Categorias</label><div class="ccat" role="group" aria-label="Categorias da carta de condução">${CCATS.map(c=>`<label><input type="checkbox" value="${c}"><span>${c}</span></label>`).join('')}</div></div>
-</fieldset>
-<fieldset class="grp w"><legend>Boletim itinerário (ajudas de custo)</legend>
+</div></details>
+<details class="grp w pgrp"><summary>Boletim itinerário (ajudas de custo)</summary><div class="pgin">
 <div class="fld w"><label for="p-bmin">Ministério d…</label><input id="p-bmin" placeholder="o MAE e MAP"></div>
 <div class="fld"><label for="p-ba">(a) Serviço central</label><input id="p-ba" placeholder="ICNF"></div>
 <div class="fld"><label for="p-bb">(b) Serviço processador</label><input id="p-bb" placeholder="DRCNF-Alentejo"></div>
-</fieldset>
+</div></details>
 <div class="acts"><button class="pri" type="submit">Guardar os meus dados</button></div></form>
 
 <h2>Cópia de segurança</h2><p class="note">Guarde todos os registos num ficheiro e recupere-os noutro dispositivo ou depois de reinstalar a app.</p><p class="note" id="ac-st"></p>
@@ -726,6 +738,8 @@ async function logoImg(){const L=cfg().logo;if(!L)return null;const src=L.id?'/_
 function pHead(P,titles){if(P.img){const r=Math.min(55/P.img.w,17/P.img.h);P.image(195-P.img.w*r,11,P.img.w*r,P.img.h*r)}let y=35;for(const[t,s,b=1]of titles){P.text(t,195,y,{size:s,bold:b,align:'right'});y+=s*.42+1.6}}
 const nfmt=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',');
 const ABBR={'Autodeclaração de doença':'Autodecl. doença','Assistência a descendente':'Assist. descend.','Licença parental exclusiva do pai':'Lic. parental pai','Licença parental complementar':'Lic. parental compl.','Licença para assistência a descendente':'Lic. assist. descend.','Licença para assistência a descendente com deficiência / doença crónica':'Lic. assist. descend.','Não imputável ao trabalhador':'Não imputável','Socorrismo / Doação de sangue':'Doação sangue','Conta férias próximo ano':'Conta férias','Conta férias presente ano':'Conta férias','Tratamento ambulatório':'Trat. ambulatório','Isolamento profilático':'Isol. profilático','Dispensa de serviço':'Dispensa serviço','Dispensa de serviço – meio dia':'Dispensa ½ dia','Assistência a familiar':'Assist. familiar'};
+const TAMB='Tratamento ambulatório (Art.º 185.º, n.º 2-f)',JMAP={'Autodeclaração de doença':TAMB,'Baixa médica':TAMB};
+const jTipo=r=>JMAP[r.tipo]||r.tipo;
 const shortTipo=t=>{const s=String(t||'').replace(/\s*\(.*\)\s*$/,'');return ABBR[s]||s};
 const inMonth=(a,z,m)=>{z=z||a;return a&&a.slice(0,7)<=m&&z.slice(0,7)>=m};
 const covering=(kind,s)=>of(kind).map(([,r])=>r).find(r=>s>=r.inicio&&s<=(r.fim||r.inicio)&&!r.horas);
@@ -826,7 +840,7 @@ function sheetJust(P,r,isFer){if(P.imgs.just)return scanJust(P,r,isFer);const C=
  P.text('Anexo',18,101.5,{size:9});P.check(62,97.3,anexo,5.5);P.text('A entregar oportunamente',100,101.5,{size:9});P.check(152,97.3,entregar,5.5);
  P.text('Data',18,110,{size:9});P.rect(30,105.5,42,6);P.text('Assinatura',80,110,{size:9});P.rect(100,105.5,93,6);
  P.rect(15,117,180,57,{lw:.5});P.bar(15,117,180,7,'FALTAS',{size:9});P.text('Lei nº. 7/2009 de 12 de fevereiro',39,122,{size:6});P.line(75,117,75,124);P.text('Lei nº. 59/2008 de 11 de Setembro',77,122,{size:6.5});
- JF.forEach((col,c)=>col.forEach((it,i)=>jItem(P,it,17+c*60,126.5+i*6.6,57,!isFer&&it&&r.tipo===it[2])));
+ JF.forEach((col,c)=>col.forEach((it,i)=>jItem(P,it,17+c*60,126.5+i*6.6,57,!isFer&&it&&jTipo(r)===it[2])));
  P.rect(15,178,180,28,{lw:.5});P.bar(15,178,180,7,'FÉRIAS',{size:9});const tf=r.tipoFer||(isFer?JFE[0][2]:'');
  JFE.forEach((it,i)=>jItem(P,it,17,187+i*6.2,80,isFer&&tf===it[2]));
  P.rect(15,210,180,38,{lw:.5});P.bar(15,210,180,7,'LICENÇAS',{size:9});P.text('Lei nº. 7/2009 de 12 de fevereiro',39,215,{size:6});P.line(75,210,75,217);P.text('Lei nº. 59/2008 de 11 de Setembro',77,215,{size:6.5});P.line(135,210,135,217);
@@ -886,7 +900,7 @@ function scanJust(P,r,isFer){const C=cfg(),X=(x,y,s=1.6)=>P.x(JX(x),JY(y),s);P.p
  P.fit(C.nome,JX(42),JY(61.9),150*1.1,{size:11});P.fit(C.categoria,JX(53),JY(67.6),52*1.1,{size:10.5});P.fit(C.numero,JX(146),JY(67.9),48*1.1,{size:11});P.fit(C.servico,JX(65.2),JY(73.9),127*1.1,{size:11});
  P.text(fmtD(r.inicio),JX(117.5),JY(79.8),{size:11,align:'center'});P.text(fmtD(r.fim||r.inicio),JX(170),JY(80),{size:11,align:'center'});
  if(r.just==='A aguardar documento')X(138.4,90.65);
- if(!isFer)JF.forEach((col,c)=>col.forEach((it,i)=>{if(it&&r.tipo===it[2]&&JCY[c][i])X(JCX[c],JCY[c][i])}));
+ if(!isFer)JF.forEach((col,c)=>col.forEach((it,i)=>{if(it&&jTipo(r)===it[2]&&JCY[c][i])X(JCX[c],JCY[c][i])}));
  if(isFer){const tf=r.tipoFer||JFE[0][2];JFE.forEach((it,i)=>{if(tf===it[2])X(81.3,[163.5,169.0,174.4][i])})}
  if(!isFer){JL[0].forEach((it,i)=>{if(r.tipo===it[2])X(81.3,[192.5,198.0,204.2][i])});if(r.tipo===JL[1][0][2])X(138.4,192.7)}}
 const RQX=[65.1,89.1,109.0,127.7,147.0,169.35];
@@ -933,8 +947,7 @@ function sheetBoletim(P,m){if(!P.imgs.bol1||!P.imgs.bol2)return false;const rows
    if(nr&&sr){const yy=257.7,[de,dc]=eu(sr),[te,tc]=eu(dedu);P.text(String(nr),16,yy-.6,{size:10.5,align:'center'});P.text(de,162.3,yy,{size:10,align:'right'});P.text(dc,167,yy,{size:10,align:'center'});P.text(te,189.4,yy,{size:10,align:'right'});P.text(tc,194,yy,{size:10,align:'center'})}
    if(g){const[te,tc]=eu(Math.max(0,g-dedu));P.text(te,189.4,270.6,{size:10.5,bold:1,align:'right'});P.text(tc,194,270.6,{size:10.5,bold:1,align:'center'})}}
   P.page();P.bg('bol2');
-  P.fit(C.localidade,48.8,253.6,72,{size:11,align:'center'});P.text(String(+hoje.slice(8)),98,253.6,{size:11,align:'center'});
-  P.text(MESES[+hoje.slice(5,7)-1],127,253.6,{size:11,align:'center'});P.text(hoje.slice(2,4),156.62,254.77,{size:10.1,italic:1,gray:.3});
+  P.fit(C.localidade,48.8,253.6,72,{size:11,align:'center'});P.text(hoje.slice(2,4),156.62,254.77,{size:10.1,italic:1,gray:.3});
   P.fit(C.categoria,157.6,261.6,53,{size:11,align:'center'})}
  return true}
 /* Horas extraordinárias (modelo ICNF) */
@@ -1136,6 +1149,7 @@ function monthStats(m){const[y,mm]=m.split('-').map(Number),last=iso(new Date(y,
  const goal=goalMins(first,last);
  return[['Horas trabalhadas',fmtH(t)],['Saldo do mês',(t-goal>=0?'+':'')+fmtH(t-goal)],['Dias com registo',dw],['Horas em fins de semana e feriados',fmtH(tr)],['Quilómetros',km.toLocaleString('pt-PT')],['Ajudas de custo',eur(aj)],['Férias / faltas (dias)',fe+' / '+fa]]}
 const VALID=['e1s1e2s2','e1s2','e1s1','e2s2'];
+function ferPendM(m){const[y,mm]=m.split('-').map(Number),last=iso(new Date(y,mm,0));return of('ferias').filter(([,r])=>r.docEnv!=='Sim'&&(r.fim||r.inicio)>=m+'-01'&&(inMonth(r.inicio,r.fim,m)||r.inicio>last))}
 function monthIssues(m){const t=today(),[y,mm]=m.split('-').map(Number),last=iso(new Date(y,mm,0)),G=[];
  const miss=[],inc=[];eachDay(m+'-01',last>t?t:last,s=>{const p=recs['p-'+s]||{},k=SLOTS.filter(([x])=>p[x]).map(([x])=>x).join('');
   const fal=of('falta').some(([,r])=>s>=r.inicio&&s<=(r.fim||r.inicio));
@@ -1143,16 +1157,16 @@ function monthIssues(m){const t=today(),[y,mm]=m.split('-').map(Number),last=iso
  const dl=s=>`${WD[parseD(s).getDay()]} ${+s.slice(8)}`;
  if(miss.length)G.push({t:`${miss.length} ${miss.length===1?'dia útil sem registo':'dias úteis sem registo'}`,d:'Sem horas nem ausência marcada.',bulk:['Preencher com o horário habitual','hab'],it:miss.map(s=>[dl(s),'Abrir','day:'+s])});
  if(inc.length)G.push({t:`${inc.length} ${inc.length===1?'dia com horas incompletas':'dias com horas incompletas'}`,d:'Falta alguma entrada ou saída.',it:inc.map(s=>{const p=recs['p-'+s];return[dl(s)+' · '+SLOTS.filter(([x])=>p[x]).map(([x,l])=>l.split(' ')[0].toLowerCase()+' '+p[x]).join(', '),'Corrigir','day:'+s]})});
- const D=of('desl').filter(([,r])=>String(r.data).startsWith(m)).filter(([,r])=>!r.chegada||!r.km||!r.ajPct);
- if(D.length)G.push({t:`${D.length} ${D.length===1?'deslocação incompleta':'deslocações incompletas'}`,d:'Sem hora de regresso, quilómetros ou ajuda de custo.',it:D.map(([id,r])=>[`${fmtD(r.data).slice(0,5)} · ${r.destino||'sem destino'} · falta ${[!r.chegada&&'regresso',!r.km&&'km',!r.ajPct&&'ajuda'].filter(Boolean).join(', ')}`,'Corrigir','rec:deslocacoes:'+id])});
+ const D=of('desl').filter(([,r])=>String(r.data).startsWith(m)).filter(([,r])=>!r.chegada);
+ if(D.length)G.push({t:`${D.length} ${D.length===1?'deslocação sem hora de regresso':'deslocações sem hora de regresso'}`,d:'Falta a hora de regresso.',it:D.map(([id,r])=>[`${fmtD(r.data).slice(0,5)} · ${r.destino||'sem destino'}`,'Corrigir','rec:deslocacoes:'+id])});
  const F=of('falta').filter(([,r])=>inMonth(r.inicio,r.fim,m)&&r.just!=='Sim');
  if(F.length)G.push({t:`${F.length} ${F.length===1?'falta por justificar':'faltas por justificar'}`,d:'Ainda sem documento entregue.',it:F.map(([id,r])=>[`${fmtD(r.inicio).slice(0,5)}${r.fim&&r.fim!==r.inicio?' a '+fmtD(r.fim).slice(0,5):''} · ${shortTipo(r.tipo)} · ${r.just||'—'}`,'Ver','rec:faltas:'+id])});
- const E=of('ferias').filter(([,r])=>inMonth(r.inicio,r.fim,m)&&r.docEnv!=='Sim');
- if(E.length)G.push({t:`${E.length} ${E.length===1?'período de férias sem documento':'períodos de férias sem documento'}`,d:'A justificação para ativar as férias ainda não foi enviada.',it:E.map(([id,r])=>[`${fmtD(r.inicio).slice(0,5)} a ${fmtD(r.fim||r.inicio).slice(0,5)}`,'Ver','rec:ferias:'+id])});
+ const E=ferPendM(m);
+ if(E.length){const nj=E.filter(([,r])=>r.envMes===m).length;G.push({fer:1,t:`${E.length} ${E.length===1?'período de férias sem a folha de ativação enviada':'períodos de férias sem a folha de ativação enviada'}`,d:nj===E.length?'✓ Vão seguir com as folhas deste mês.':'Pode juntá-las às folhas deste mês: seguem no envio do último passo.',bulk:nj===E.length?null:['Juntar todas ao envio deste mês','ferall'],it:E.map(([id,r])=>[`${fmtD(r.inicio).slice(0,5)} a ${fmtD(r.fim||r.inicio).slice(0,5)}${r.envMes===m?' · ✓ vai com as folhas':''}`,r.envMes===m?'Retirar':'Juntar ao envio',(r.envMes===m?'ferout:':'ferin:')+id])})}
  const V=of('viat').filter(([,r])=>String(r.data).startsWith(m)&&(r.dataFim||r.data)<t&&['Pedida','Aprovada','Em uso'].includes(r.estado||'Pedida'));
  if(V.length)G.push({t:`${V.length} ${V.length===1?'requisição de viatura por fechar':'requisições de viatura por fechar'}`,d:'A viagem já passou mas o estado não é «Devolvida».',it:V.map(([id,r])=>[`${fmtD(r.data).slice(0,5)} · ${r.destino||''} · ${r.estado||'Pedida'}`,'Atualizar','rec:viaturas:'+id])});
  return G}
-const sheetsOf=m=>[['registo','Registo mensal de assiduidade',true],['desl','Deslocações em serviço',deslRows(m).rows.length>0],['boletim','Boletim itinerário (ajudas de custo)',boletimRows(m).length>0],['hextra','Horas extraordinárias',hxRows(m).length>0],['faltas','Justificação de ausência (faltas)',of('falta').some(([,r])=>inMonth(r.inicio,r.fim,m))],['ferias','Justificação de ausência (férias)',of('ferias').some(([,r])=>inMonth(r.inicio,r.fim,m))],['req','Requisição de veículo',of('viat').some(([,r])=>String(r.data).startsWith(m)&&r.estado!=='Recusada')]];
+const sheetsOf=m=>[['registo','Registo mensal de assiduidade',true],['desl','Deslocações em serviço',deslRows(m).rows.length>0],['boletim','Boletim itinerário (ajudas de custo)',boletimRows(m).length>0],['hextra','Horas extraordinárias',hxRows(m).length>0],...(n=>n?[['ferenv',`Folha de ativação de férias (${n})`,true]]:[])(ferPendM(m).filter(([,r])=>r.envMes===m&&!inMonth(r.inicio,r.fim,m)).length),['faltas','Justificação de ausência (faltas)',of('falta').some(([,r])=>inMonth(r.inicio,r.fim,m))],['ferias','Justificação de ausência (férias)',of('ferias').some(([,r])=>inMonth(r.inicio,r.fim,m))],['req','Requisição de veículo',of('viat').some(([,r])=>String(r.data).startsWith(m)&&r.estado!=='Recusada')]];
 let fzStep=1,fzBack=null;
 function buildFechar(){const m=month,f=fechoOf(m),st=f?3:Math.min(fzStep,3);fzStep=st;
  const steps=['Verificar','Rever','Concluir'].map((l,i)=>`<li${i+1===st?' aria-current="step"':''}${i+1<st?' class="ok"':''}><b>${i+1}</b>${l}</li>`).join('');
@@ -1165,13 +1179,17 @@ function buildFechar(){const m=month,f=fechoOf(m),st=f?3:Math.min(fzStep,3);fzSt
  else h+=`<div class="fz-box ok"><p class="fz-big">✓ Entregue a ${fmtD(f.em)}</p>${f.alterado?`<p class="fz-warn">Alterou registos deste mês a ${fmtD(f.alterado)}, depois da entrega. Reimprima as folhas e volte a entregá-las.</p><button type="button" id="fz-re">Já entreguei de novo</button>`:''}
   <button type="button" class="pri" id="fz-drive">Enviar os PDF para a Drive</button><p class="note" id="fz-ac"></p><div class="acts"><button type="button" id="fz-print">Gerar folhas para imprimir</button><button type="button" id="fz-open">Reabrir o mês</button></div></div><div class="fz-act"><button type="button" id="fz-out">Voltar às Folhas</button></div>`;
  return h}
-async function fzDrive(m){if(genBusy)return;genBusy=true;try{toast('A preparar os PDF…');const files=await genSeparate(m);await deliverMany(files);
- const f=fechoOf(m);if(f&&files.length)save('fecho-'+m,{...f,drive:today()})}finally{genBusy=false}}
+async function ferFiles(m){const out=[];for(const[id,r]of ferPendM(m).filter(([,r])=>r.envMes===m&&!inMonth(r.inicio,r.fim,m))){const P=PDF();await useForms(P,[['just','justificacao']]);if(!P.imgs.just)P.img=await logoImg();sheetJust(P,r,true);out.push(new File([P.out()],`justificacao-ferias-${r.inicio}${r.fim&&r.fim!==r.inicio?'-a-'+r.fim.slice(5):''}.pdf`,{type:'application/pdf'}))}return out}
+async function fzDrive(m){if(genBusy)return;genBusy=true;try{toast('A preparar os PDF…');const files=[...await genSeparate(m),...await ferFiles(m)];await deliverMany(files);
+ const f=fechoOf(m);if(f&&files.length)save('fecho-'+m,{...f,drive:today()});
+ for(const[id,r]of of('ferias'))if(r.envMes===m&&r.docEnv!=='Sim'){const n={...r,docEnv:'Sim'};delete n.envMes;save(id,n)}}finally{genBusy=false}}
 function wireFechar(){const m=month;
  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{fzStep=+b.dataset.step;built='';fill();scrollTo(0,0)});
  const out=$('#fz-out');if(out)out.onclick=()=>{fzBack=null;location.hash='mes'};
  const fl=$('#fzlist');if(fl)fl.onclick=e=>{const b=e.target.closest('[data-fz]');if(!b)return;const[a,x,y]=b.dataset.fz.split(':');fzBack=m;
-  if(a==='hab'){const days=monthIssues(m).find(g=>g.bulk);if(!days)return;const ds=days.it.map(i=>i[2].slice(4)),old=ds.map(s=>[s,recs['p-'+s]]);ds.forEach(s=>save('p-'+s,{kind:'ponto',data:s,...(recs['p-'+s]||{}),...HAB()}));fzBack=null;toast(`${ds.length} ${ds.length===1?'dia preenchido':'dias preenchidos'} com o horário habitual.`,()=>old.forEach(([s,o])=>o?save('p-'+s,o):del('p-'+s)));return}
+  if(a==='ferin'||a==='ferout'){const r=recs[x];if(r){const n={...r};if(a==='ferin')n.envMes=m;else delete n.envMes;save(x,n)}fzBack=null;return}
+  if(a==='ferall'){ferPendM(m).forEach(([id,r])=>{if(r.envMes!==m)save(id,{...r,envMes:m})});fzBack=null;toast('As folhas de ativação das férias seguem no envio deste mês.');return}
+  if(a==='hab'){const days=monthIssues(m).find(g=>g.bulk&&g.bulk[1]==='hab');if(!days)return;const ds=days.it.map(i=>i[2].slice(4)),old=ds.map(s=>[s,recs['p-'+s]]);ds.forEach(s=>save('p-'+s,{kind:'ponto',data:s,...(recs['p-'+s]||{}),...HAB()}));fzBack=null;toast(`${ds.length} ${ds.length===1?'dia preenchido':'dias preenchidos'} com o horário habitual.`,()=>old.forEach(([s,o])=>o?save('p-'+s,o):del('p-'+s)));return}
   if(a==='day'){day=x;location.hash='ponto'}else if(a==='rec'){pendingNew={v:x,id:y};location.hash=x}};
  const dn=$('#fz-done');if(dn)dn.onclick=async()=>{const em=$('#fz-dt').value||today();save('fecho-'+m,{kind:'fecho',mes:m,em});fzBack=null;built='';fill();await fzDrive(m)};
  const dr=$('#fz-drive');if(dr)dr.onclick=()=>fzDrive(m);
