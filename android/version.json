@@ -1,10 +1,10 @@
 {
- "versao": 56,
+ "versao": 57,
  "ficheiros": {
   "index.html": {
    "url": "android/index.html",
-   "sha256": "debe2b760b236b8f67eb6f25870e6b85a577fa14e72ab67afdb0f2c4cfcc591f",
-   "tam": 258909
+   "sha256": "894399468d4910075080b2078863ada9ea88558be28de69b823cec89e0a25118",
+   "tam": 260225
   },
   "fonts/inter-400.woff": {
    "url": "fonts/inter-400.woff",
