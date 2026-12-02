@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="54">
+<meta name="app-version" content="56">
 <title>Resumo Mensal</title>
 <link rel="preload" href="fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
 <style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-800.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plexmono-600.woff) format("woff")}#hdr.night h1{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}#hdr.night #org,#hdr.night #status{color:#e8edf5}#hdr.night #tip{background:rgba(8,16,34,.5);color:#f1f4f8}
@@ -37,6 +37,8 @@ body .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .dset>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 4px 4px 0;transition:transform .2s}.dset[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .dset[open]{padding-bottom:14px}.dset>summary~*:first-of-type{margin-top:0}
 .hhab{border:1px solid var(--line);border-radius:12px;background:var(--fld);padding:12px 14px}.hhab .hhrow{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:520px){.hhab .hhrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rmn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--fld)}.rmn b{font-size:17px;font-weight:800;text-align:center;flex:1}.rmn button{width:46px;min-height:44px;height:44px;padding:0;border:0;border-radius:10px;background:var(--soft);color:var(--pri);font-size:26px;line-height:1;box-shadow:none;cursor:pointer}
+#hdr #season{display:none!important}
 </style>
 <style>
 /* VOICE: calm, practical work tool, Portuguese, for daily use on a phone.
@@ -482,14 +484,14 @@ const offDays=(a,z)=>{const set=new Set();for(const[,r]of[...of('ferias'),...of(
 
 /* ---------- Listas: deslocações, ajudas, férias, faltas ---------- */
 const subRef=y=>{const v=yv(y).subRef;return v==null||v===''?6.15:Number(v)||0};
-const ajPanel=()=>`<details class="ajcfg"><summary>Valores das ajudas de custo e do subsídio de refeição (€ por dia)</summary><form class="f" id="ajform"><div class="fld w yrow"><label for="ajY">Valores para o ano</label><select id="ajY"></select><p class="note" id="ajYn"></p></div><div class="fld w"><div class="ajv">${[25,50,75,100].map(p=>`<label>${p}%<input id="aj${p}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>`).join('')}</div></div><div class="fld"><label for="ajSR">Subsídio de refeição (€ por dia) — descontado no boletim itinerário</label><input id="ajSR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="6,15"></div><div class="acts"><button class="pri" type="submit">Guardar valores</button></div></form></details>`;
+const ajPanel=()=>`<details class="ajcfg"><summary>Valores das ajudas de custo e do subsídio de refeição (€ por dia)</summary><form class="f" id="ajform"><div class="fld w yrow"><label for="ajY">Valores para o ano</label><select id="ajY"></select><p class="note" id="ajYn"></p></div><div class="fld w"><div class="ajv">${[25,50,75,100].map(p=>`<label>${p}%<input id="aj${p}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>`).join('')}</div></div><div class="fld"><label for="ajSR">Subsídio de refeição (€ por dia)</label><input id="ajSR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="6,15"></div><div class="acts"><button class="pri" type="submit">Guardar valores</button></div></form></details>`;
 const yOpts=sel=>{const now=+today().slice(0,4),ys=new Set([now-1,now,now+1,+curY(),...Object.keys(cfg().anos||{}).map(Number)]);return[...ys].sort().map(y=>`<option${y===+sel?' selected':''}>${y}</option>`).join('')};
 const yNote=y=>yHas(y)||!Object.keys(cfg().anos||{}).length?'':`<b>${y} ainda não tem valores guardados</b>: estão preenchidos os do ano anterior. Confirme ou corrija e guarde.`;
 function wireAj(){const f=$('#ajform');if(!f)return;const sy=$('#ajY');let y=curY();sy.innerHTML=yOpts(y);
  const load=()=>{y=sy.value;const V=yv(y),A=V.ajVal||{};[25,50,75,100].forEach(p=>{$('#aj'+p).value=A[p]?A[p]:''});$('#ajSR').value=subRef(y).toFixed(2);$('#ajYn').innerHTML=yNote(y)};
  sy.onchange=load;load();if(!Object.values(yv(y).ajVal||{}).some(Number)||!yHas(y))f.closest('details').open=true;
  f.onsubmit=e=>{e.preventDefault();saveYear(sy.value,{ajVal:Object.fromEntries([25,50,75,100].map(p=>[p,Number(String($('#aj'+p).value).replace(',','.'))||0])),subRef:String($('#ajSR').value).trim()===''?6.15:Number(String($('#ajSR').value).replace(',','.'))||0});$('#ajYn').innerHTML='';toast(`Valores de ${sy.value} guardados.`)}}
-function buildList(v){const c=K[v];return `${v==='ajudas'?'<div class="illus" role="note"><b>⚠️ Boletim itinerário: folha de apoio</b><p>Este documento tem de ser entregue <b>preenchido à mão</b>. A versão gerada pela app serve apenas de rascunho, com os seus dados já organizados, para os passar com facilidade para o boletim. Se precisar, pode gerar aqui mesmo um boletim <b>em branco</b>.</p></div>':''}${v==='deslocacoes'||v==='ajudas'?ajPanel():''}${v==='horas'?hxPanel():''}<div class="bar"><div id="stats" class="note"></div><button class="pri" type="button" id="new">+ ${c.novo||'Nova'} ${esc(c.one)}</button></div>${genBar({deslocacoes:['desl'],ajudas:['boletim','boletimBranco'],ferias:['ferias'],faltas:['faltas'],viaturas:['req'],horas:['hextra','hextraBranco']}[v]||[])}<div id="formbox"></div><ul class="list" id="list"></ul>`}
+function buildList(v){const c=K[v];return `<div class="rmn"><button type="button" data-mg="-1" aria-label="Mês anterior">‹</button><b class="rmt"></b><button type="button" data-mg="1" aria-label="Mês seguinte">›</button></div>${v==='ajudas'&&0?'<div class="illus" role="note"><b>⚠️ Boletim itinerário: folha de apoio</b><p>Este documento tem de ser entregue <b>preenchido à mão</b>. A versão gerada pela app serve apenas de rascunho, com os seus dados já organizados, para os passar com facilidade para o boletim. Se precisar, pode gerar aqui mesmo um boletim <b>em branco</b>.</p></div>':''}${v==='deslocacoes'||v==='ajudas'?ajPanel():''}${v==='horas'?hxPanel():''}<div class="bar"><div id="stats" class="note"></div><button class="pri" type="button" id="new">+ ${c.novo||'Nova'} ${esc(c.one)}</button></div>${genBar({deslocacoes:['desl'],ajudas:[],ferias:['ferias'],faltas:['faltas'],viaturas:['req'],horas:['hextra','hextraBranco']}[v]||[])}<div id="formbox"></div><ul class="list" id="list"></ul>`}
 function fieldHtml([k,l,t,req,opts],v){const id='f-'+k,r=req?' required':'';let inp;
  if(t==='select'){const flat=opts.flatMap(o=>o.g?o.o:[o]),one=o=>`<option${o===v?' selected':''}>${esc(o)}</option>`;
   inp=`<select id="${id}" name="${k}"${r}>${req?'':'<option value=""></option>'}${v&&!flat.includes(v)?one(v):''}${opts.map(o=>o.g?`<optgroup label="${esc(o.g)}">${o.o.map(one).join('')}</optgroup>`:one(o)).join('')}</select>`}
@@ -497,7 +499,7 @@ function fieldHtml([k,l,t,req,opts],v){const id='f-'+k,r=req?' required':'';let 
  else inp=`<input id="${id}" name="${k}" type="${t}"${t==='number'?' step="0.01" min="0" inputmode="decimal"':''} value="${esc(v)}"${r}>`;
  return `<div class="fld${t==='textarea'||k==='motivo'?' w':''}"><label for="${id}">${l}${req?' *':''}</label>${inp}</div>`}
 const nextReq=d=>{const y=String(d).slice(0,4);return Math.max(0,...of('viat').map(([,r])=>String(r.data).startsWith(y)?Number(r.numReq)||0:0))+1};
-function openForm(v,id){const c=K[v],P=cfg(),r=id?recs[id]:{[c.date]:day,...(v==='viaturas'?{dataFim:day,dirigente:P.dirigente||'',unidade:P.unidade||'',estado:'Pedida',numReq:nextReq(day)}:{}),...(v==='deslocacoes'?{dataReg:day,categoria:P.categoria||'',servico:P.servico||'',viatura:'Viatura do Estado',autorizar:'Superior hierárquico'}:{})};editId=id||null;editAx=[...((r&&r.anexos)||[])];openKind=v;setTimeout(fabVis);
+function openForm(v,id){const d0=day.startsWith(month)?day:today().startsWith(month)?today():month+'-01';const c=K[v],P=cfg(),r=id?recs[id]:{[c.date]:d0,...(v==='viaturas'?{dataFim:d0,dirigente:P.dirigente||'',unidade:P.unidade||'',estado:'Pedida',numReq:nextReq(d0)}:{}),...(v==='deslocacoes'?{dataReg:d0,categoria:P.categoria||'',servico:P.servico||'',viatura:'Viatura do Estado',autorizar:'Superior hierárquico'}:{})};editId=id||null;editAx=[...((r&&r.anexos)||[])];openKind=v;setTimeout(fabVis);
  $('#formbox').innerHTML=`<form class="f" id="frm">${c.f.map(f=>fieldHtml(f,r[f[0]])).join('')}${c.ax?`<div class="fld w"><label for="f-files">Anexos (fotografias ou PDF de recibos, declarações, atestados)</label>${fileStore()?'<input id="f-files" name="files" type="file" multiple accept="image/*,application/pdf">':'<p class="note">Os anexos só estão disponíveis quando a app está aberta a partir do Claude com sessão iniciada.</p>'}<div class="ax" id="axlist"></div></div>`:''}<div class="acts"><button class="pri" type="submit" id="fsave">${id?'Guardar alterações':'Guardar'}</button><button type="button" id="fcancel">Cancelar</button></div></form>`;
  drawAx();formHelpers(v,!id);$('#frm').onsubmit=submit;$('#fcancel').onclick=closeForm;$('#frm').scrollIntoView({block:'nearest'});$('#frm').elements[0].focus()}
 function distBox(f,isNew){const dest=$('#f-destino');if(!dest)return;const box=document.createElement('div');box.className='fld w distbox';box.innerHTML='<div class="dout"><p class="note">Indique o destino para calcular a distância por estrada desde o local de trabalho.</p></div><div class="acts"><button type="button" id="d-calc">Calcular distância e ver mapa</button><button type="button" id="d-km" hidden></button></div><div class="map" id="fmap" hidden></div>';dest.closest('.fld').after(box);
@@ -523,7 +525,7 @@ function formHelpers(v,isNew){const f=$('#frm');
  if(v==='deslocacoes'&&isVN()){const mo=$('#f-motivo');if(mo){const bt=document.createElement('button');bt.type='button';bt.className='vnbtn';bt.textContent='Escolher ação (Vigilantes da Natureza)';mo.closest('.fld').appendChild(bt);
   bt.onclick=()=>vnPick(a=>{const cur=mo.value.trim();mo.value=cur?cur+'\n'+a:a;mo.dispatchEvent(new Event('input',{bubbles:true}));toast('Ação acrescentada ao objetivo.')});}}
  if(v==='deslocacoes')distBox(f,isNew);
- if(v==='deslocacoes'){const n=$('#f-nota');if(n){n.placeholder='Vão para o boletim itinerário. Uma linha por dia, ex.:\nC/ almoço e jantar, s/ dormida\nC/ almoço, s/ dormida';n.rows=3}}
+ if(v==='deslocacoes'){const n=$('#f-nota');if(n){n.placeholder='Notas sobre a deslocação, ex.:\nC/ almoço e jantar, s/ dormida';n.rows=3}}
  if(v==='deslocacoes'){const d=$('#f-data'),r=$('#f-dataReg'),n=$('#f-ajDias'),p=$('#f-ajPct'),va=$('#f-ajValor');
   const box=document.createElement('div');box.className='fld w ajtot';box.innerHTML='<span>Total das ajudas de custo</span><output id="f-ajTot" aria-live="polite"></output>';va.closest('.fld').after(box);
   if(!n.value){n.dataset.auto='1'}if(!va.value)va.dataset.auto='1';
@@ -564,17 +566,19 @@ const ITEM={
  falta:r=>[range(r),`${esc(r.tipo)} `+`<span class="tag${r.just==='Sim'?'':' warn'}">${r.just==='Sim'?'Justificada':r.just==='Não'?'Injustificada':'A aguardar documento'}</span>`,[r.horas?r.horas+' h':dias(workdays(r.inicio,r.fim)),r.nota].filter(Boolean).map(esc).join(' · ')]
 };
 function fillList(v){const c=K[v],rows=of(c.kind).sort((a,b)=>String(b[1][c.date]).localeCompare(String(a[1][c.date])));
- const y=day.slice(0,4),m=month;let st='';
+ const y=month.slice(0,4),m=month;let st='';
+ {const t=$('.rmt');if(t){const[yy,mm]=m.split('-');t.textContent=MESES[+mm-1].replace(/^./,x=>x.toUpperCase())+' de '+yy}}
+ const endOf=r=>c.kind==='desl'?r.dataReg:c.kind==='viat'?r.dataFim:(c.kind==='falta'||c.kind==='ferias')?r.fim:'',mrows=rows.filter(([,r])=>inMonth(String(r[c.date]||''),String(endOf(r)||r[c.date]||''),m));
  if(c.kind==='desl'){const km=rows.filter(([,r])=>String(r.data).startsWith(m)).reduce((s,[,r])=>s+(Number(r.km)||0),0);st=`Este mês: <b>${km.toLocaleString('pt-PT')} km</b>`}
  if(c.kind==='ajuda'){const t=rows.filter(([,r])=>String(r.data).startsWith(m)).reduce((s,[,r])=>s+(Number(r.valor)||0),0);st=`Este mês: <b>${eur(t)}</b>`}
  if(c.kind==='ferias'){const t=today();let gz=0,fut=0;rows.forEach(([,r])=>eachDay(r.inicio,r.fim,d=>{if(d.startsWith(y)&&isWork(d)){if(d<t)gz++;else fut++}}));const D=cfg().diasFerias,pm=D-gz-fut;
   st=`<div class="fstats"><div><small><label for="dfer">Direito em ${y}</label></small><input id="dfer" type="number" min="0" value="${D}"></div><div><small>Gozados</small><b>${gz}</b></div><div><small>Por gozar</small><b>${D-gz}</b></div></div><p class="note" style="margin:6px 0 0">${fut?`${fut} ${fut===1?'dia marcado':'dias marcados'} ainda por gozar`:'Nenhum dia marcado por gozar'}${pm>0?` · <b>${pm}</b> ${pm===1?'dia':'dias'} por marcar`:pm<0?` · <b style="color:var(--red)">${-pm} a mais do que o direito</b>`:''}.</p>`}
  if(c.kind==='viat'){const mm=rows.filter(([,r])=>String(r.data).startsWith(m));st=`Este mês: <b>${mm.length}</b> ${mm.length===1?'requisição':'requisições'} · <b>${mm.reduce((s,[,r])=>s+kmV(r),0).toLocaleString('pt-PT')} km</b>`}
  if(c.kind==='hextra'){fillHx();const mm=rows.filter(([,r])=>String(r.data).startsWith(m)),t=mm.reduce((a,[,r])=>a+hxMins(r),0);st=`Este mês: <b>${mm.length}</b> ${mm.length===1?'dia':'dias'} · <b>${fmtH(t)}</b>`}
- if(c.kind==='falta'){const p=rows.filter(([,r])=>r.just!=='Sim').length;st=`${rows.length} registadas`+(p?` · <b style="color:var(--red)">${p} sem justificação entregue</b>`:'')}
+ if(c.kind==='falta'){const p=rows.filter(([,r])=>r.just!=='Sim').length;st=`Este mês: <b>${mrows.length}</b> ${mrows.length===1?'registada':'registadas'}`+(p?` · <b style="color:var(--red)">${p} sem justificação entregue</b>`:'')}
  const s=$('#stats');if(!s.contains(document.activeElement))s.innerHTML=st;
  const fd=$('#dfer');if(fd)fd.onchange=()=>{const n=Number(fd.value);if(n>=0)save('cfg',{...cfg(),diasFerias:n})};
- $('#list').innerHTML=rows.length?rows.map(([id,r])=>{const[a,b,cc]=ITEM[c.kind](r);return `<li><span class="d">${esc(a)}</span><span class="t">${b}</span><span class="s">${cc}${axHtml(r)}${c.kind==='falta'&&r.tipo===TAMB?`<span class="fixt">Foi uma autodeclaração ou baixa? <button type="button" class="ghost" data-fix="Autodeclaração de doença" data-fid="${esc(id)}">Autodeclaração</button><button type="button" class="ghost" data-fix="Baixa médica" data-fid="${esc(id)}">Baixa médica</button></span>`:''}</span><span class="r">${c.kind==='desl'?`<button class="ghost" data-rep="${esc(id)}">Repetir</button>${r.dLat!=null?`<button class="ghost" data-map="${esc(id)}">Mapa</button>`:''}`:''}${c.kind==='viat'?`<button class="ghost" data-rq="${esc(id)}">Folha de requisição</button><button class="ghost" data-mk="${esc(id)}">Criar deslocação</button>`:''}<button class="ghost" data-e="${esc(id)}">Editar</button><button class="ghost" data-x="${esc(id)}">Apagar</button></span></li>`}).join(''):`<li class="empty" style="display:block">Ainda não há registos. Toque em “+ ${c.novo||'Nova'} ${esc(c.one)}” para começar.</li>`;
+ $('#list').innerHTML=mrows.length?mrows.map(([id,r])=>{const[a,b,cc]=ITEM[c.kind](r);return `<li><span class="d">${esc(a)}</span><span class="t">${b}</span><span class="s">${cc}${axHtml(r)}${c.kind==='falta'&&r.tipo===TAMB?`<span class="fixt">Foi uma autodeclaração ou baixa? <button type="button" class="ghost" data-fix="Autodeclaração de doença" data-fid="${esc(id)}">Autodeclaração</button><button type="button" class="ghost" data-fix="Baixa médica" data-fid="${esc(id)}">Baixa médica</button></span>`:''}</span><span class="r">${c.kind==='desl'?`<button class="ghost" data-rep="${esc(id)}">Repetir</button>${r.dLat!=null?`<button class="ghost" data-map="${esc(id)}">Mapa</button>`:''}`:''}${c.kind==='viat'?`<button class="ghost" data-rq="${esc(id)}">Folha de requisição</button><button class="ghost" data-mk="${esc(id)}">Criar deslocação</button>`:''}<button class="ghost" data-e="${esc(id)}">Editar</button><button class="ghost" data-x="${esc(id)}">Apagar</button></span></li>`}).join(''):rows.length?`<li class="empty" style="display:block">Sem registos neste mês. Use ‹ › no topo para ver outros meses.</li>`:`<li class="empty" style="display:block">Ainda não há registos. Toque em “+ ${c.novo||'Nova'} ${esc(c.one)}” para começar.</li>`;
  $('#list').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openForm(v,b.dataset.e));
  $('#list').querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const id=b.dataset.fid,old=recs[id];if(!old)return;save(id,{...old,tipo:b.dataset.fix});toast(`Corrigido para «${b.dataset.fix}». Na justificação continua assinalado o tratamento ambulatório.`,()=>save(id,old))});
  $('#list').querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>openRepeat(b.dataset.rep));
@@ -615,7 +619,7 @@ function buildDados(){return `<div class="pg-dados"><h2>Os meus dados</h2><p cla
 <div class="fld"><label for="p-cval">Validade</label><input id="p-cval" type="date"></div>
 <div class="fld w"><label>Categorias</label><div class="ccat" role="group" aria-label="Categorias da carta de condução">${CCATS.map(c=>`<label><input type="checkbox" value="${c}"><span>${c}</span></label>`).join('')}</div></div>
 </div></details>
-<details class="grp w pgrp"><summary>Boletim itinerário (ajudas de custo)</summary><div class="pgin">
+<details class="grp w pgrp" hidden><summary>Boletim itinerário (ajudas de custo)</summary><div class="pgin">
 <div class="fld w"><label for="p-bmin">Ministério d…</label><input id="p-bmin" placeholder="o MAE e MAP"></div>
 <div class="fld"><label for="p-ba">(a) Serviço central</label><input id="p-ba" placeholder="ICNF"></div>
 <div class="fld"><label for="p-bb">(b) Serviço processador</label><input id="p-bb" placeholder="DRCNF-Alentejo"></div>
@@ -666,7 +670,7 @@ function buildMes(){return `<div class="mnav"><button type="button" id="mprev" a
 <div class="legend"><span><i class="k-fe"></i>Férias</span><span><i class="k-fa"></i>Falta</span><span><i class="k-de"></i>Deslocação</span><span><i class="k-aj"></i>Ajuda de custo</span><span><i class="k-vi"></i>Viatura</span><span style="color:var(--red)">Número a cor: dia de folga</span></div>
 <div id="cday"></div>
 <div class="tot" id="mtot"></div>
-${genBar(['tudo','sep'],['registo','desl','boletim','hextra','faltas','ferias','req'])}
+${genBar(['tudo','sep'],['registo','desl','hextra','faltas','ferias','req'])}
 <details><summary>Tabela detalhada do mês</summary><div class="scroll"><table class="stack" id="mtab"></table></div><button type="button" id="csv">Copiar para Excel</button></details><details hidden><summary>Meses entregues</summary><ul class="ec" id="fhist"></ul></details>`}
 const setHtml=()=>`<details class="dset"><summary>Aparência</summary>
 <form class="f" id="bform"><div class="fld"><label for="b-org">Nome da entidade</label><input id="b-org" placeholder="Ex.: Câmara Municipal de…"></div>
@@ -895,7 +899,7 @@ function sheetDesl(P,m){if(P.imgs.desl)return scanDesl(P,m);const{rows,desl}=des
   const last=pg===pages-1;P.text(last?'TOTAL':'A transportar',55,bot+4.4,{size:8,bold:1,align:'center'});
   if(last){let g=0;PCTS.forEach((p,j)=>{if(tot[p].n){P.text(String(tot[p].n),99+j*20,bot+4.4,{size:7.5,bold:1,align:'center'});P.text(nfmt(tot[p].v),114+j*20,bot+4.4,{size:7.5,bold:1,align:'right'})}g+=tot[p].v});if(g)P.text(nfmt(g),193,bot+4.4,{size:8,bold:1,align:'right'})}
   P.bar(15,242,180,5,'4.   MEIO DE TRANSPORTE A UTILIZAR:',{size:8});
-  [['VIATURA DO ESTADO','Viatura do Estado',17],['CP','CP',72],['OUTRA','Outra',112]].forEach(([l,k,x])=>{P.check(x,248.3,k!=='Viatura do Estado'&&tr.has(k),4);P.text(l,x+6,251.6,{size:8})});
+  [['VIATURA DO ESTADO','Viatura do Estado',17],['CP','CP',72],['OUTRA','Outra',112]].forEach(([l,k,x])=>{if(k==='Viatura do Estado'){P.text('x '+l,x,251.6,{size:8});return}P.check(x,248.3,tr.has(k),4);P.text(l,x+6,251.6,{size:8})});
   P.bar(15,255,180,5,'5.   ENTIDADE COM COMPETÊNCIA PARA AUTORIZAR',{size:8});
   [['MAMAOT','MAMAOT',17],['CONSELHO DIRETIVO','Conselho Diretivo',62],['SUPERIOR HIERÁRQUICO','Superior hierárquico',122]].forEach(([l,k,x])=>{P.check(x,261.3,k!=='Superior hierárquico'&&au.has(k),4);P.text(l,x+6,264.6,{size:8})});
   P.bar(15,268,180,5,'O Requerente',{size:8});P.rect(15,273,180,19);
@@ -954,10 +958,10 @@ function scanRegisto(P,m){const C=cfg(),[y,mm]=m.split('-').map(Number),n=new Da
  for(let i=1;i<=n;i++){const yy=T+(i-1)*H+3.55,s=m+'-'+pad(i),p=recs['p-'+s]||{};
   SLOTS.forEach(([k],j)=>{if(p[k])P.text(p[k],(X[j]+X[j+1])/2,yy,{size:9.5,align:'center'})});
   if(p.jc&&(p.e1||p.s2)){P.text('jornada',(X[1]+X[2])/2,yy,{size:9.5,align:'center'});P.text('contínua',(X[2]+X[3])/2,yy,{size:9.5,align:'center'})}
-  if(!SLOTS.some(([k])=>p[k])&&(s<=today()||isHol(s)||covering('falta',s)||covering('ferias',s))){const my=T+(i-1)*H+H/2;[0,1,2,3].forEach(j=>{const c=(X[j]+X[j+1])/2,h=(X[j+1]-X[j])*.28;P.line(c-h,my,c+h,my,.35)})}
+  if(!SLOTS.some(([k])=>p[k])&&(s<=today()||!isWork(s)||covering('falta',s)||covering('ferias',s))){const my=T+(i-1)*H+H/2;[0,1,2,3].forEach(j=>{const c=(X[j]+X[j+1])/2,h=(X[j+1]-X[j])*.28;P.line(c-h,my,c+h,my,.35)})}
   const d=restCell(s,p);if(d)P.fit(d,112.4,yy-.15,20.6,{size:7.5})}
  return true}
-function restCell(s,p){const fa=covering('falta',s),fe=covering('ferias',s);if(fa)return shortTipo(fa.tipo);if(fe)return 'Férias';if(SLOTS.some(([k])=>p[k]))return '';return holName(s)?'Feriado':''}
+function restCell(s,p){const fa=covering('falta',s),fe=covering('ferias',s);if(fa)return shortTipo(fa.tipo);if(fe&&isWork(s))return 'Férias';if(SLOTS.some(([k])=>p[k]))return '';return holName(s)?'Feriado':''}
 function scanDesl(P,m){const{rows,desl}=deslRows(m);if(!rows.length)return false;const C=cfg(),first=desl.find(d=>d.categoria||d.servico)||{},cat=first.categoria||C.categoria||'',serv=first.servico||C.servico||'';
  const tr=new Set(desl.map(d=>({'Viatura da empresa':'Viatura do Estado','Viatura própria':'Outra','Transporte público':'Outra','Outro':'Outra'}[d.viatura]||d.viatura)).filter(Boolean));
  const au=new Set(desl.map(d=>d.autorizar).filter(Boolean));if(!au.size)au.add('Superior hierárquico');
@@ -1094,7 +1098,6 @@ async function genSeparate(m){const files=[],one=async(name,need,fn)=>{const P=P
  await one(`registo-mensal-${m}.pdf`,[['reg','registo']],P=>sheetRegisto(P,m));
  if(deslRows(m).rows.length)await one(`deslocacao-servico-${m}.pdf`,[['desl','deslocacao']],P=>sheetDesl(P,m));
  if(hxRows(m).length)await one(`horas-extraordinarias-${m}.pdf`,[['hx1','hextra1'],['hx2','hextra2']],P=>sheetHextra(P,m));
- if(boletimRows(m).length)await one(`boletim-itinerario-${m}.pdf`,[['bol1','boletim1'],['bol2','boletim2']],P=>sheetBoletim(P,m));
  for(const k of['falta','ferias'])for(const r of of(k).map(([,r])=>r).filter(r=>inMonth(r.inicio,r.fim,m)).sort((a,b)=>a.inicio.localeCompare(b.inicio)))
   await one(`justificacao-${k==='ferias'?'ferias':'ausencia'}-${r.inicio}${r.fim&&r.fim!==r.inicio?'-a-'+r.fim.slice(5):''}.pdf`,[['just','justificacao']],P=>sheetJust(P,r,k==='ferias'));
  for(const r of of('viat').map(([,r])=>r).filter(r=>String(r.data).startsWith(m)&&r.estado!=='Recusada'))await one(`requisicao-veiculo-${r.numReq||r.data}.pdf`,[['req','requisicao']],P=>sheetReqs(P,m,r));
@@ -1107,7 +1110,7 @@ async function deliverMany(files){if(!files.length){toast('Não há folhas para 
 let genBusy=false;
 async function gen(kind){if(genBusy)return;genBusy=true;const m=month;try{const P=PDF();P.img=await logoImg();let ok=false;
   const need={hextra:[['hx1','hextra1'],['hx2','hextra2']],hextraBranco:[['hx1','hextra1'],['hx2','hextra2']],boletim:[['bol1','boletim1'],['bol2','boletim2']],boletimBranco:[['bol1','boletim1'],['bol2','boletim2']],registo:[['reg','registo']],desl:[['desl','deslocacao']],faltas:[['just','justificacao']],ferias:[['just','justificacao']],viat:[],req:[['req','requisicao']],tudo:[['reg','registo'],['desl','deslocacao'],['bol1','boletim1'],['bol2','boletim2'],['hx1','hextra1'],['hx2','hextra2'],['just','justificacao'],['req','requisicao']]}[kind]||[];await useForms(P,need);if(kind!=='viat'&&kind!=='tudo'&&Object.keys(P.imgs).length)P.img=null;
-  if(kind==='tudo'){sheetRegisto(P,m);ok=true;sheetDesl(P,m);sheetBoletim(P,m);sheetHextra(P,m);sheetAus(P,m,['falta','ferias']);sheetReqs(P,m)}else ok=GEN[kind][2](P,m);
+  if(kind==='tudo'){sheetRegisto(P,m);ok=true;sheetDesl(P,m);sheetHextra(P,m);sheetAus(P,m,['falta','ferias']);sheetReqs(P,m)}else ok=GEN[kind][2](P,m);
   if(!ok){toast(`Não há registos para "${GEN[kind][0]}" em ${monthName(m)}.`);return}
   const blob=P.out(),fn=`${GEN[kind][1]}-${m}.pdf`;
   await saveOut(blob,fn,'Folha pronta: '+fn);
@@ -1258,7 +1261,7 @@ function monthIssues(m){const t=today(),[y,mm]=m.split('-').map(Number),last=iso
  const V=of('viat').filter(([,r])=>String(r.data).startsWith(m)&&(r.dataFim||r.data)<t&&['Pedida','Aprovada','Em uso'].includes(r.estado||'Pedida'));
  if(V.length)G.push({t:`${V.length} ${V.length===1?'requisição de viatura por fechar':'requisições de viatura por fechar'}`,d:'A viagem já passou mas o estado não é «Devolvida».',it:V.map(([id,r])=>[`${fmtD(r.data).slice(0,5)} · ${r.destino||''} · ${r.estado||'Pedida'}`,'Atualizar','rec:viaturas:'+id])});
  return G}
-const sheetsOf=m=>[['registo','Registo mensal de assiduidade',true],['desl','Deslocações em serviço',deslRows(m).rows.length>0],['boletim','Boletim itinerário (ajudas de custo)',boletimRows(m).length>0],['hextra','Horas extraordinárias',hxRows(m).length>0],...(n=>n?[['ferenv',`Folha de ativação de férias (${n})`,true]]:[])(ferPendM(m).filter(([,r])=>r.envMes===m&&!inMonth(r.inicio,r.fim,m)).length),['faltas','Justificação de ausência (faltas)',of('falta').some(([,r])=>inMonth(r.inicio,r.fim,m))],['ferias','Justificação de ausência (férias)',of('ferias').some(([,r])=>inMonth(r.inicio,r.fim,m))],['req','Requisição de veículo',of('viat').some(([,r])=>String(r.data).startsWith(m)&&r.estado!=='Recusada')]];
+const sheetsOf=m=>[['registo','Registo mensal de assiduidade',true],['desl','Deslocações em serviço',deslRows(m).rows.length>0],['hextra','Horas extraordinárias',hxRows(m).length>0],...(n=>n?[['ferenv',`Folha de ativação de férias (${n})`,true]]:[])(ferPendM(m).filter(([,r])=>r.envMes===m&&!inMonth(r.inicio,r.fim,m)).length),['faltas','Justificação de ausência (faltas)',of('falta').some(([,r])=>inMonth(r.inicio,r.fim,m))],['ferias','Justificação de ausência (férias)',of('ferias').some(([,r])=>inMonth(r.inicio,r.fim,m))],['req','Requisição de veículo',of('viat').some(([,r])=>String(r.data).startsWith(m)&&r.estado!=='Recusada')]];
 let fzStep=1,fzBack=null;
 function buildFechar(){const m=month,f=fechoOf(m),st=f?3:Math.min(fzStep,3);fzStep=st;
  const steps=['Verificar','Rever','Concluir'].map((l,i)=>`<li${i+1===st?' aria-current="step"':''}${i+1<st?' class="ok"':''}><b>${i+1}</b>${l}</li>`).join('');
@@ -1551,6 +1554,7 @@ function fill(){setTimeout(onbCheck,400);HC={};if(!fixedBase&&store){fixedBase=t
 addEventListener('hashchange',fill);
 addEventListener('keydown',e=>{if(cur()!=='mes'||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||''))return;if(e.key==='ArrowLeft'){slideMonth(-1);e.preventDefault()}else if(e.key==='ArrowRight'){slideMonth(1);e.preventDefault()}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tipn,#tipt')){nextTip();startTips()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rmn [data-mg]');if(!b)return;const[y,m]=month.split('-').map(Number),d=new Date(y,m-1+Number(b.dataset.mg),1);month=d.getFullYear()+'-'+pad(d.getMonth()+1);fill()});
 const fabSheet=on=>{const f=$('#fabsheet');f.hidden=!on;document.body.classList.toggle('fsopen',on);if(on){const b=f.querySelector('[data-n]');if(b)b.focus()}};
 document.querySelectorAll('#fabsheet [data-ic]').forEach(e=>e.outerHTML=ico(e.dataset.ic));$('#fab').onclick=()=>fabSheet(true);
 $('#fabsheet').onclick=e=>{if(e.target.closest('[data-fx]')){fabSheet(false);return}const b=e.target.closest('[data-n]');if(!b)return;fabSheet(false);const q=b.dataset.n;

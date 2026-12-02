@@ -1,10 +1,10 @@
 {
- "versao": 54,
+ "versao": 56,
  "ficheiros": {
   "index.html": {
    "url": "android/index.html",
-   "sha256": "f489c5a2abc1db81850cb002cbd92f8e9b3abe1fbf3e9f5f76a5fb2a1572a1cc",
-   "tam": 257694
+   "sha256": "debe2b760b236b8f67eb6f25870e6b85a577fa14e72ab67afdb0f2c4cfcc591f",
+   "tam": 258909
   },
   "fonts/inter-400.woff": {
    "url": "fonts/inter-400.woff",
@@ -43,8 +43,8 @@
   },
   "forms/deslocacao.jpg": {
    "url": "forms/deslocacao.jpg",
-   "sha256": "1365302e15ee2596f1a6675116a639c5bd279924400453a628aa01b78c248a5d",
-   "tam": 544281
+   "sha256": "2c59618cada8b7048b8e6b479571952ebea727c2a7e46ea2b76c4d2d085a3948",
+   "tam": 823501
   },
   "forms/hextra1.jpg": {
    "url": "forms/hextra1.jpg",
