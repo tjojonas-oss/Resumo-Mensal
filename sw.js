@@ -1,4 +1,4 @@
-const C='resumo-mensal-v54';
+const C='resumo-mensal-v57';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./forms/registo.jpg','./forms/deslocacao.jpg','./forms/justificacao.jpg','./forms/requisicao.jpg','./forms/boletim1.jpg','./forms/boletim2.jpg','./forms/hextra1.jpg','./forms/hextra2.jpg','./fonts/inter-400.woff','./fonts/inter-600.woff','./fonts/inter-800.woff','./fonts/plexmono-500.woff','./fonts/plexmono-600.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
