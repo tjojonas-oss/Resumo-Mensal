@@ -14,7 +14,7 @@
 <script>window.PWA=true</script>
 
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="57">
+<meta name="app-version" content="59">
 <title>Resumo Mensal</title>
 <link rel="preload" href="fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
 <style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-800.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plexmono-600.woff) format("woff")}#hdr.night h1{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}#hdr.night #org,#hdr.night #status{color:#e8edf5}#hdr.night #tip{background:rgba(8,16,34,.5);color:#f1f4f8}
@@ -49,6 +49,8 @@ body .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .hhab{border:1px solid var(--line);border-radius:12px;background:var(--fld);padding:12px 14px}.hhab .hhrow{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:520px){.hhab .hhrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rmn{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--fld)}.rmn b{font-size:17px;font-weight:800;text-align:center;flex:1}.rmn button{width:46px;min-height:44px;height:44px;padding:0;border:0;border-radius:10px;background:var(--soft);color:var(--pri);font-size:26px;line-height:1;box-shadow:none;cursor:pointer}
 #hdr #season{display:none!important}
+.syncbox{border:1px solid var(--line);border-radius:12px;background:var(--fld);padding:12px 14px;margin-bottom:8px}.syncbox input{width:100%}
+details.pgrp[hidden],section[hidden]{display:none!important}
 </style>
 <style>
 /* VOICE: calm, practical work tool, Portuguese, for daily use on a phone.
@@ -359,8 +361,8 @@ const of=kind=>Object.entries(recs).filter(([id,r])=>r&&r.kind===kind);
 
 /* Armazenamento: base de dados privada do Claude, ou o navegador como recurso */
 const Q={};
-const save=(id,d)=>{markChanged(d,recs[id]);recs[id]=d;fill();autoCopy();if(!store)return;Q[id]=(Q[id]||Promise.resolve()).then(()=>store.set(id,d)).catch(e=>toast(e&&e.code==='quota_exceeded'?'Armazenamento cheio.':'Não foi possível guardar.'))};
-const del=id=>{markChanged(recs[id]);delete recs[id];fill();autoCopy();if(store)Q[id]=(Q[id]||Promise.resolve()).then(()=>store.del(id)).catch(()=>toast('Não foi possível apagar.'))};
+const save=(id,d)=>{markChanged(d,recs[id]);if(d&&typeof d==='object')d._t=Date.now();tombDel(id);recs[id]=d;fill();autoCopy();SYNC.soon();if(!store)return;Q[id]=(Q[id]||Promise.resolve()).then(()=>store.set(id,d)).catch(e=>toast(e&&e.code==='quota_exceeded'?'Armazenamento cheio.':'Não foi possível guardar.'))};
+const del=id=>{markChanged(recs[id]);tombAdd(id);delete recs[id];fill();autoCopy();SYNC.soon();if(store)Q[id]=(Q[id]||Promise.resolve()).then(()=>store.del(id)).catch(()=>toast('Não foi possível apagar.'))};
 const local={set:async()=>{try{localStorage.setItem('assiduidade',JSON.stringify(recs))}catch(e){}},del:async()=>local.set()};
 const goLocal=why=>{try{recs=JSON.parse(localStorage.getItem('assiduidade')||'{}')||{}}catch(e){recs={}}store=local;autoRestore();status(why);fill();lockOnStart();autoCopy()};
 /* ---------- Ficheiros locais (modo sem conta / app Android) ---------- */
@@ -636,6 +638,14 @@ function buildDados(){return `<div class="pg-dados"><h2>Os meus dados</h2><p cla
 </div></details>
 <div class="acts"><button class="pri" type="submit">Guardar os meus dados</button></div></form>
 
+<section id="syncsec" hidden><h2>Sincronização</h2><p class="note">Mantenha os mesmos registos no telemóvel e no PC, através da sua Google Drive. Os dados ficam numa pasta escondida da app, só na sua conta.</p>
+<div class="syncbox"><p id="sy-st" class="note" style="margin:0 0 10px"></p>
+<div id="sy-off"><label class="fld" style="display:block;margin:0 0 10px"><span style="display:block;font-size:14px;color:var(--mut);margin-bottom:4px">Palavra-passe de sincronização (opcional, recomendada)</span><input type="password" id="sy-pass" autocomplete="new-password" placeholder="Cifra os dados antes de irem para a Drive"></label>
+<p class="note" style="margin:0 0 10px">Se usar palavra-passe, terá de a escrever em cada aparelho. Se a esquecer, os dados na Drive não podem ser lidos (os do aparelho continuam lá).</p>
+<button type="button" class="pri" id="sy-on">Ligar à Google Drive</button></div>
+<div id="sy-onbox" hidden><div class="bar" style="justify-content:flex-start;margin:0"><button type="button" class="pri" id="sy-now">Sincronizar agora</button><button type="button" id="sy-offb">Desligar</button></div></div>
+<div id="sy-need" hidden><label class="fld" style="display:block;margin:0 0 10px"><span style="display:block;font-size:14px;color:var(--mut);margin-bottom:4px">Os dados na Drive estão cifrados. Escreva a palavra-passe de sincronização:</span><input type="password" id="sy-pass2" autocomplete="current-password"></label><button type="button" class="pri" id="sy-unlock">Desbloquear e sincronizar</button></div>
+</div></section>
 <h2>Cópia de segurança</h2><p class="note">Guarde todos os registos num ficheiro e recupere-os noutro dispositivo ou depois de reinstalar a app.</p><p class="note" id="ac-st"></p>
 <div class="bar" style="justify-content:flex-start"><button type="button" id="bk-out">Exportar cópia (.json)</button><label class="btn" for="bk-in" style="display:inline-flex;align-items:center;cursor:pointer;color:var(--ink);font-size:15px">Importar cópia</label><input type="file" id="bk-in" hidden></div>
 </div><div class="pg-def"><h2>Horário habitual</h2><p class="note">Usado no «dia normal» num toque, no preenchimento de vários dias e no aviso do fim do dia.</p>
@@ -1241,7 +1251,7 @@ const fechoOf=m=>recs['fecho-'+m]||null;
 const addMonth=(m,n)=>{const[y,mm]=m.split('-').map(Number),d=new Date(y,mm-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const monthsOfRec=r=>{if(!r||!r.kind||r.kind==='fecho')return[];const a=r.inicio||r.data;if(!a)return[];const z=r.fim||r.dataReg||r.dataFim||a,out=[];for(let m=a.slice(0,7);m<=z.slice(0,7)&&out.length<24;m=addMonth(m,1))out.push(m);return out};
 const fzWarned=new Set();
-function markChanged(...rs){for(const r of rs)for(const m of monthsOfRec(r)){const f=fechoOf(m);if(!f)continue;if(!f.alterado){const nf={...f,alterado:today()};recs['fecho-'+m]=nf;if(store)store.set('fecho-'+m,nf).catch(()=>{})}
+function markChanged(...rs){for(const r of rs)for(const m of monthsOfRec(r)){const f=fechoOf(m);if(!f)continue;if(!f.alterado){const nf={...f,alterado:today(),_t:Date.now()};recs['fecho-'+m]=nf;if(store)store.set('fecho-'+m,nf).catch(()=>{})}
  if(!fzWarned.has(m)){fzWarned.add(m);setTimeout(()=>toast(`${capF(monthName(m))} já foi entregue: reimprima e volte a entregar as folhas.`),2700)}}}
 function toClose(){const t=today(),cm=t.slice(0,7),pm=addMonth(cm,-1);
  if(t>=lastWorkday(cm)&&!fechoOf(cm))return cm;
@@ -1545,7 +1555,7 @@ function onbOpen(){let st=0;const C=cfg(),H=HAB(),J=HABJC(),el=document.createEl
 function fabVis(){const v=cur(),f=$('#fab');if(f)f.hidden=!(v==='inicio'||isReg(v))||!!openKind}
 function fill(){setTimeout(onbCheck,400);HC={};if(!fixedBase&&store){fixedBase=true;setTimeout(fixBase,2000);setTimeout(migAnos,300)}if(store&&recs.cfg&&!recs.cfg.tema3&&(recs.cfg.cor||recs.cfg.tema2))save('cfg',{...recs.cfg,cor:'',tema:'',tema2:1,tema3:1});brand();syncReminders();const v=cur(),g=grpOf(v);
   if(built!==v){built=v;closeForm();if(isReg(v)){try{localStorage.setItem('regSub',v)}catch(e){}$('#navreg').setAttribute('href','#'+v)}
-  $('#view').className='v-'+v;$('#view').innerHTML=v==='inicio'?buildInicio():v==='dados'||v==='definicoes'?buildDados()+setHtml()+`<details class="dset"><summary>Sobre a app</summary><div class="sobre"><p>Esta app <b>não é uma aplicação oficial do ICNF</b>. Foi criada para ajudar os trabalhadores a organizar os seus registos e a preparar a documentação a entregar todos os meses. As folhas seguem os modelos em uso, mas confirme sempre os dados antes de as assinar e entregar.</p><p>🌳 <b>Poupe papel.</b> Imprima apenas o que tiver mesmo de entregar em papel e guarde ou partilhe o resto em formato digital. Cada folha que não se imprime também ajuda a conservar a natureza.</p><p id="priv">🔒 <b>Os seus dados ficam só no seu dispositivo.</b> Os registos, os anexos e os valores que introduz não são partilhados com ninguém — nem com o ICNF, nem com o autor da app. Só saem do aparelho por escolha sua: quando gera, guarda ou partilha uma folha ou uma cópia de segurança, e na cópia automática do Android, que vai para a sua própria conta Google. Para calcular distâncias, só o nome do destino é enviado ao serviço de mapas (OpenStreetMap). Para mostrar o tempo, só a localização aproximada da sua base é enviada ao serviço meteorológico (Open-Meteo). Para sabermos quantas pessoas usam a app, é enviado no máximo uma vez por dia um sinal anónimo (GoatCounter) só com o tipo de aparelho e a versão, sem nome, registos nem cookies; pode desligá-lo aqui em baixo. Faça cópias de segurança com regularidade.</p><p>🧪 <b>Versão em fase de teste.</b> A app ainda está a ser testada. Os valores calculados, em especial os das horas extra, são uma estimativa e podem conter erros: confirme-os sempre com os serviços antes de os considerar definitivos.</p><p class="note">Esta app foi pensada por T. Baptista com recurso à inteligência artificial.</p></div><label class="sw1" style="margin:8px 0"><input type="checkbox" id="st-conta"${cfg().semConta?'':' checked'}> Contar a utilização de forma anónima</label><p class="note" id="ver-st"></p><div class="bar" style="justify-content:flex-start;margin-top:0"><button type="button" id="ver-chk" hidden>Procurar atualizações</button></div></details></div>`:v==='ponto'?buildPonto():v==='mes'?buildMes():v==='fechar'?buildFechar():subnav(v)+buildList(v);
+  $('#view').className='v-'+v;$('#view').innerHTML=v==='inicio'?buildInicio():v==='dados'||v==='definicoes'?buildDados()+setHtml()+`<details class="dset"><summary>Sobre a app</summary><div class="sobre"><p>Esta app <b>não é uma aplicação oficial do ICNF</b>. Foi criada para ajudar os trabalhadores a organizar os seus registos e a preparar a documentação a entregar todos os meses. As folhas seguem os modelos em uso, mas confirme sempre os dados antes de as assinar e entregar.</p><p>🌳 <b>Poupe papel.</b> Imprima apenas o que tiver mesmo de entregar em papel e guarde ou partilhe o resto em formato digital. Cada folha que não se imprime também ajuda a conservar a natureza.</p><p id="priv">🔒 <b>Os seus dados ficam só no seu dispositivo.</b> Os registos, os anexos e os valores que introduz não são partilhados com ninguém — nem com o ICNF, nem com o autor da app. Só saem do aparelho por escolha sua: quando gera, guarda ou partilha uma folha ou uma cópia de segurança, e na cópia automática do Android, que vai para a sua própria conta Google. Para calcular distâncias, só o nome do destino é enviado ao serviço de mapas (OpenStreetMap). Para mostrar o tempo, só a localização aproximada da sua base é enviada ao serviço meteorológico (Open-Meteo). Se ligar a sincronização, os seus registos são guardados numa pasta escondida da sua própria Google Drive (cifrados, se definir palavra-passe) e só a sua conta lhes tem acesso. Para sabermos quantas pessoas usam a app, é enviado no máximo uma vez por dia um sinal anónimo (GoatCounter) só com o tipo de aparelho e a versão, sem nome, registos nem cookies; pode desligá-lo aqui em baixo. Faça cópias de segurança com regularidade.</p><p>🧪 <b>Versão em fase de teste.</b> A app ainda está a ser testada. Os valores calculados, em especial os das horas extra, são uma estimativa e podem conter erros: confirme-os sempre com os serviços antes de os considerar definitivos.</p><p class="note">Esta app foi pensada por T. Baptista com recurso à inteligência artificial.</p></div><label class="sw1" style="margin:8px 0"><input type="checkbox" id="st-conta"${cfg().semConta?'':' checked'}> Contar a utilização de forma anónima</label><p class="note" id="ver-st"></p><div class="bar" style="justify-content:flex-start;margin-top:0"><button type="button" id="ver-chk" hidden>Procurar atualizações</button></div></details></div>`:v==='ponto'?buildPonto():v==='mes'?buildMes():v==='fechar'?buildFechar():subnav(v)+buildList(v);
   if(v==='inicio')showTip();$('#hdr').classList.toggle('slim',v!=='inicio');$('#hdr h1').textContent=v==='fechar'?'Fechar o mês':v==='definicoes'?'Definições':TITLE[g];$('#gear').toggleAttribute('aria-current',v==='definicoes');document.title=v==='inicio'?'Resumo Mensal':TITLE[g]+' · Resumo Mensal';
   if(v!=='inicio')scrollTo(0,0);if(isReg(v))subnavGo();fabVis();
   if(v==='inicio')wireInicio();else if(v==='dados'||v==='definicoes'){wireDados();wireSet();wireLock();$('#ver-chk').onclick=()=>{toast('A procurar atualizações…');NATIVE.checkUpdate()}}else if(v==='ponto')wirePonto();else if(v==='mes')wireMes();else if(v==='fechar')wireFechar();else{$('#new').onclick=()=>openForm(v);if(v==='deslocacoes'||v==='ajudas')wireAj();if(v==='horas')wireHx()}
@@ -1556,7 +1566,7 @@ function fill(){setTimeout(onbCheck,400);HC={};if(!fixedBase&&store){fixedBase=t
    d.querySelector('.pv').onclick=e=>{if(e.target.tagName==='CANVAS')d.classList.toggle('zoom')}});document.querySelectorAll('.gmon').forEach(i=>i.onchange=()=>{if(i.value){month=i.value;fill()}});
   document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.g===g))}
  document.querySelectorAll('.gmon').forEach(i=>{if(document.activeElement!==i)i.value=month});
- drawAlerts();fzBackBar(v);if(v==='inicio')fillInicio();else if(v==='dados'||v==='definicoes'){fillDados();fillSet();fillLock();fillAC();fillVer()}else if(v==='ponto')fillPonto();else if(v==='mes'){fillMes();fillFstate()}else if(v==='fechar')fillFechar();else fillList(v);
+ drawAlerts();fzBackBar(v);if(v==='inicio')fillInicio();else if(v==='dados'||v==='definicoes'){fillDados();fillSet();fillLock();fillAC();fillVer();drawSync()}else if(v==='ponto')fillPonto();else if(v==='mes'){fillMes();fillFstate()}else if(v==='fechar')fillFechar();else fillList(v);
  refreshPreviews();
  if(pendingNew&&pendingNew.v===v){const id=pendingNew.id;pendingNew=null;openForm(v,id);toast('Confira os dados e guarde.')}
  if(pendingNew===v){pendingNew=null;openForm(v);if(v==='faltas'){const t=$('#f-tipo');if(t)t.value='Baixa médica'}}
@@ -1565,6 +1575,68 @@ addEventListener('hashchange',fill);
 addEventListener('keydown',e=>{if(cur()!=='mes'||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||''))return;if(e.key==='ArrowLeft'){slideMonth(-1);e.preventDefault()}else if(e.key==='ArrowRight'){slideMonth(1);e.preventDefault()}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tipn,#tipt')){nextTip();startTips()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rmn [data-mg]');if(!b)return;const[y,m]=month.split('-').map(Number),d=new Date(y,m-1+Number(b.dataset.mg),1);month=d.getFullYear()+'-'+pad(d.getMonth()+1);fill()});
+/* ---------- Sincronização pela Google Drive (pasta escondida da app) ---------- */
+const GCID='143053555375-47m656ht8olvq30lr59m0m06u5g3rmd1.apps.googleusercontent.com';const DSCOPE='https://www.googleapis.com/auth/drive.appdata',SYNC_FILE='resumo-mensal-sync.json',DEVLOCAL=['lock'];
+const lsJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function tombAdd(id){const t=lsJ('rm-tomb',{});t[id]=Date.now();lsS('rm-tomb',t)}
+function tombDel(id){const t=lsJ('rm-tomb',{});if(id in t){delete t[id];lsS('rm-tomb',t)}}
+const b64=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function syKey(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:200000,hash:'SHA-256'},k,256))}
+async function syEnc(obj,keyB,salt){const k=await crypto.subtle.importKey('raw',unb64(keyB),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+ return{enc:1,salt,iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj))))}}
+async function syDec(f,keyB){const k=await crypto.subtle.importKey('raw',unb64(keyB),'AES-GCM',false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(f.iv)},k,unb64(f.ct))))}
+function syMerge(L,LT,R,RT){const out={},tomb={},ids=new Set([...Object.keys(L),...Object.keys(R),...Object.keys(LT),...Object.keys(RT)]),yr=Date.now()-366*864e5;
+ for(const id of ids){const l=L[id],r=R[id],dt=Math.max(LT[id]||0,RT[id]||0);let best=l;if(r&&(!l||(r._t||0)>(l._t||0)))best=r;
+  if(best&&(best._t||0)>=dt&&!(dt&&!(best._t||0)))out[id]=best;else if(dt&&dt>yr)tomb[id]=dt}
+ return{recs:out,tomb}}
+const SYNC={st:lsJ('rm-sync',{}),tok:(lsJ('rm-tok',{})||{}).t||null,exp:(lsJ('rm-tok',{})||{}).e||0,busy:false,again:false,T:null,needAuth:false,err:'',
+ avail(){return!!GCID&&store===local&&!!(window.crypto&&crypto.subtle)},
+ nativeOK(){return!NATIVE||typeof NATIVE.driveAuth==='function'},
+ save(){lsS('rm-sync',this.st)},
+ soon(){if(!this.st.on)return;clearTimeout(this.T);this.T=setTimeout(()=>this.run(false),4000)},
+ async token(inter){if(this.tok&&Date.now()<this.exp-60e3)return this.tok;
+  if(NATIVE){if(!this.nativeOK())throw new Error('apk');return new Promise((res,rej)=>{window.__driveTok=(t,e)=>{window.__driveTok=null;if(t){this.tok=t;this.exp=Date.now()+50*60e3;res(t)}else rej(new Error(e||'needauth'))};try{NATIVE.driveAuth(!!inter)}catch(e){rej(e)}})}
+  if(!inter)throw new Error('needauth');
+  await this.gis();return new Promise((res,rej)=>{this.tc.callback=r=>{if(r&&r.access_token){this.tok=r.access_token;this.exp=Date.now()+(+r.expires_in||3600)*1e3;lsS('rm-tok',{t:this.tok,e:this.exp});res(r.access_token)}else rej(new Error(r&&r.error||'needauth'))};this.tc.error_callback=e=>rej(new Error(e&&e.type||'popup'));this.tc.requestAccessToken({prompt:this.st.granted?'':'consent'})})},
+ gis(){if(this.tc)return Promise.resolve();return new Promise((res,rej)=>{const go=()=>{this.tc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:DSCOPE,callback:()=>{}});res()};if(window.google&&google.accounts&&google.accounts.oauth2)return go();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=go;sc.onerror=()=>rej(new Error('offline'));document.head.appendChild(sc)})},
+ async api(path,opt={}){const t=await this.token(false).catch(e=>{throw e});const r=await fetch('https://www.googleapis.com'+path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+t}});if(r.status===401){this.tok=null;this.exp=0;lsS('rm-tok',{});throw new Error('needauth')}if(!r.ok)throw new Error('http'+r.status);return r},
+ async findFile(){if(this.st.fid)return this.st.fid;const j=await(await this.api(`/drive/v3/files?spaces=appDataFolder&q=${encodeURIComponent("name='"+SYNC_FILE+"'")}&fields=files(id)`)).json();this.st.fid=(j.files&&j.files[0]&&j.files[0].id)||null;this.save();return this.st.fid},
+ async run(inter){if(!this.st.on||!this.avail())return;if(this.busy){this.again=true;return}this.busy=true;this.err='';drawSync('A sincronizar…');
+  try{await this.token(!!inter);
+   let fid=await this.findFile(),remote={recs:{},tomb:{}};
+   if(fid){const r=await fetch('https://www.googleapis.com/drive/v3/files/'+fid+'?alt=media',{headers:{Authorization:'Bearer '+this.tok}});
+    if(r.status===404){this.st.fid=fid=null;this.save()}else if(!r.ok)throw new Error('http'+r.status);else{const f=await r.json();
+     if(f&&f.enc){if(!this.st.key||this.st.salt!==f.salt){this.st.salt=f.salt;this.st.key=null;this.save();throw new Error('pass')}try{remote=await syDec(f,this.st.key)}catch(e){this.st.key=null;this.save();throw new Error('pass')}}else if(f&&f.recs)remote=f}}
+   const LT=lsJ('rm-tomb',{}),L={...recs};if(L.cfg){L.cfg={...L.cfg};DEVLOCAL.forEach(k=>delete L.cfg[k])}
+   if(!this.st.last&&remote.recs&&remote.recs.cfg&&L.cfg)L.cfg={...L.cfg,...remote.recs.cfg,_t:Date.now()};
+   const M=syMerge(L,LT,remote.recs||{},remote.tomb||{});let ch=0;
+   for(const[id,r]of Object.entries(M.recs)){const cur=recs[id];if(!cur||(r._t||0)>(cur._t||0)){let v=r;if(id==='cfg'&&cur){v={...r};DEVLOCAL.forEach(k=>{if(k in cur)v[k]=cur[k];else delete v[k]})}recs[id]=v;ch++}}
+   for(const id of Object.keys(M.tomb))if(recs[id]&&(recs[id]._t||0)<M.tomb[id]){delete recs[id];ch++}
+   lsS('rm-tomb',M.tomb);if(ch){await local.set();built='';fill()}
+   const payload={v:1,at:Date.now(),recs:M.recs,tomb:M.tomb},body=JSON.stringify(this.st.key?await syEnc(payload,this.st.key,this.st.salt):payload);
+   if(fid)await this.api(`/upload/drive/v3/files/${fid}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+   else{const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name:SYNC_FILE,parents:['appDataFolder']})],{type:'application/json'}));fd.append('file',new Blob([body],{type:'application/json'}));
+    const j=await(await this.api('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fd})).json();this.st.fid=j.id}
+   this.st.last=Date.now();this.st.granted=1;this.needAuth=false;this.save();if(inter||ch)toast(ch?`Sincronizado: ${ch} ${ch===1?'alteração recebida':'alterações recebidas'}.`:'Sincronizado.')}
+  catch(e){const m=e&&e.message||'';this.err=m;if(m==='needauth'||m==='popup_closed'||m==='popup_failed_to_open')this.needAuth=true;if(inter&&m!=='pass')toast(syErr(m))}
+  finally{this.busy=false;drawSync();if(this.again){this.again=false;this.soon()}}}};
+const syErr=m=>m==='apk'?'Para sincronizar no Android instale a nova versão da app (APK).':m==='pass'?'Palavra-passe de sincronização necessária ou errada.':m==='needauth'||/popup/.test(m)?'É preciso autorizar o acesso à Google Drive.':m==='offline'||/Failed to fetch|NetworkError/i.test(m)?'Sem ligação à internet. Tentamos mais tarde.':'Não foi possível sincronizar ('+m+').';
+function drawSync(busy){const sec=$('#syncsec');if(!sec)return;sec.hidden=!SYNC.avail();if(sec.hidden)return;const S=SYNC.st,on=!!S.on,need=SYNC.err==='pass';if(!SYNC.nativeOK()){$('#sy-off').hidden=$('#sy-onbox').hidden=$('#sy-need').hidden=true;$('#sy-st').textContent='Para usar a sincronização no Android, instale a nova versão da app (APK).';return}
+ $('#sy-off').hidden=on;$('#sy-onbox').hidden=!on||need;$('#sy-need').hidden=!on||!need;
+ $('#sy-st').innerHTML=busy?esc(busy):!on?'Desligada.':need?'<b>Falta a palavra-passe de sincronização.</b>':SYNC.needAuth?'<b>Toque em «Sincronizar agora» para autorizar o acesso à Drive.</b>':SYNC.err?esc(syErr(SYNC.err)):S.last?`Ligada${S.key?' · dados cifrados':''}. Última sincronização: ${fmtD(iso(new Date(S.last)))} às ${new Date(S.last).toTimeString().slice(0,5)}.`:'Ligada. A aguardar a primeira sincronização.'}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#sy-on,#sy-now,#sy-offb,#sy-unlock');
+ if(!b){if(SYNC.st.on&&SYNC.needAuth&&!NATIVE&&!SYNC.busy&&!e.target.closest('#onb')){SYNC.needAuth=false;SYNC.run(true)}return}
+ if(b.id==='sy-on'){const p=$('#sy-pass').value;if(p&&p.length<6){toast('Use pelo menos 6 caracteres na palavra-passe.');return}
+  try{await SYNC.token(true)}catch(err){toast(syErr(err.message));return}
+  SYNC.st={on:1,granted:1};if(p){SYNC.st.salt=b64(crypto.getRandomValues(new Uint8Array(16)));SYNC.st.key=await syKey(p,SYNC.st.salt)}SYNC.save();
+  // se já existir ficheiro cifrado na Drive, a palavra-passe tem de coincidir com a do outro aparelho
+  try{const fid=await SYNC.findFile();if(fid){const f=await(await fetch('https://www.googleapis.com/drive/v3/files/'+fid+'?alt=media',{headers:{Authorization:'Bearer '+SYNC.tok}})).json();if(f&&f.enc){SYNC.st.salt=f.salt;SYNC.st.key=p?await syKey(p,f.salt):null;SYNC.save()}else if(f&&!f.enc&&p){}}}catch(err){}
+  SYNC.run(true)}
+ if(b.id==='sy-now')SYNC.run(true);
+ if(b.id==='sy-offb'){SYNC.st={};SYNC.tok=null;lsS('rm-tok',{});SYNC.save();drawSync();toast('Sincronização desligada. Os dados deste aparelho mantêm-se.')}
+ if(b.id==='sy-unlock'){const p=$('#sy-pass2').value;if(!p)return;SYNC.st.key=await syKey(p,SYNC.st.salt);SYNC.save();SYNC.err='';await SYNC.run(true);if(SYNC.err==='pass')toast('Palavra-passe errada.');else $('#sy-pass2').value=''}});
+setTimeout(()=>SYNC.run(false),3000);setInterval(()=>{if(!document.hidden)SYNC.run(false)},5*60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SYNC.st.on&&Date.now()-(SYNC.st.last||0)>60e3)SYNC.run(false)});
 /* contagem anónima de utilização (GoatCounter): 1 sinal por dia, sem dados pessoais */
 const GC_CODE='resumomensal';
 function usePing(){try{if(!GC_CODE||store!==local)return;if(cfg().semConta)return;const t=today();if(localStorage.getItem('rm-ping')===t)return;
