@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="only light">
-<meta name="app-version" content="62">
+<meta name="app-version" content="64">
 <title>Resumo Mensal</title>
 <link rel="preload" href="fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
 <style>@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-400.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-600.woff) format("woff")}@font-face{font-family:"Inter";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-800.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plexmono-500.woff) format("woff")}@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plexmono-600.woff) format("woff")}#hdr.night h1{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}#hdr.night #org,#hdr.night #status{color:#e8edf5}#hdr.night #tip{background:rgba(8,16,34,.5);color:#f1f4f8}
@@ -456,7 +456,7 @@ function wirePonto(){
   toast(`${d.length} ${d.length===1?'dia preenchido':'dias preenchidos'}.`,()=>old.forEach(([s,o])=>o?save('p-'+s,o):del('p-'+s)))};
  $('#stamp').onclick=()=>{const p=recs['p-'+day]||{};const nx=SLOTSD(day).find(([k])=>!p[k]);if(nx){setSlot(nx[0],nowHM());toast(nx[1]+' registada às '+nowHM()+'.')}};
 }
-function setSlot(k,v){const id='p-'+day,p={kind:'ponto',data:day,...(recs[id]||{})};if((p[k]||'')===v)return;p[k]=v;if(!SLOTS.some(([s])=>p[s])&&!p.nota)return del(id);save(id,p)}
+function setSlot(k,v){const id='p-'+day,p={kind:'ponto',data:day,...(recs[id]||{})};if((p[k]||'')===v)return;if(!('jc' in p))p.jc=jcOf(day);p[k]=v;if(!SLOTS.some(([s])=>p[s])&&!p.nota)return del(id);save(id,p)}
 function topHorarios(){const c={};for(const[k,r]of Object.entries(recs)){if(!k.startsWith('p-')||!r||!r.e1||!r.s2)continue;const key=[r.e1,r.s1||'',r.e2||'',r.s2].join(',');c[key]=(c[key]||0)+1}
  return Object.entries(c).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 function fillDesc(){const i=$('#t-desc');if(!i)return;const p=recs['p-'+day]||{},a=restAuto(day,p);if(document.activeElement!==i)i.value=p.desc||'';i.placeholder=a?a+' (automático)':'Vazio. Escreva aqui se quiser';
@@ -986,8 +986,8 @@ function scanRegisto(P,m){const C=cfg(),[y,mm]=m.split('-').map(Number),n=new Da
  const X=[27.7,48.7,69.5,90.4,111.3,133.7],T=94.6,H=4.952;
  for(let i=1;i<=n;i++){const yy=T+(i-1)*H+3.55,s=m+'-'+pad(i),p=recs['p-'+s]||{};
   SLOTS.forEach(([k],j)=>{if(p[k])P.text(p[k],(X[j]+X[j+1])/2,yy,{size:9.5,align:'center'})});
-  if(p.jc&&(p.e1||p.s2)){P.text('jornada',(X[1]+X[2])/2,yy,{size:9.5,align:'center'});P.text('contínua',(X[2]+X[3])/2,yy,{size:9.5,align:'center'})}
-  if(!SLOTS.some(([k])=>p[k])&&(s<=today()||!isWork(s)||covering('falta',s)||covering('ferias',s))){const my=T+(i-1)*H+H/2;[0,1,2,3].forEach(j=>{const c=(X[j]+X[j+1])/2,h=(X[j+1]-X[j])*.28;P.line(c-h,my,c+h,my,.35)})}
+  if((p.jc||(!('jc' in p)&&jcOf(s)))&&!p.s1&&!p.e2&&(p.e1||p.s2)){P.text('jornada',(X[1]+X[2])/2,yy,{size:9.5,align:'center'});P.text('contínua',(X[2]+X[3])/2,yy,{size:9.5,align:'center'})}
+  if(!SLOTS.some(([k])=>p[k])&&(s<=today()||!isWork(s)||p.desc||covering('falta',s)||covering('ferias',s))){const my=T+(i-1)*H+H/2;[0,1,2,3].forEach(j=>{const c=(X[j]+X[j+1])/2,h=(X[j+1]-X[j])*.28;P.line(c-h,my,c+h,my,.35)})}
   const d=restCell(s,p);if(d)P.fit(d,112.4,yy-.15,20.6,{size:7.5})}
  return true}
 const HOLSHORT={'Assunção de Nossa Senhora':'Assunção N.ª Sr.ª','Restauração da Independência':'Restauração Indep.','Implantação da República':'Implant. República'};
